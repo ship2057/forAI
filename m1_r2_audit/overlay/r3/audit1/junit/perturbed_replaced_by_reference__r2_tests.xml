@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="36" skipped="0" tests="58" time="0.192" timestamp="2026-12-26T20:22:58.381424+08:00" hostname="vm"><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-finite]" time="0.001" /><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-diverged]" time="0.001"><failure message="AssertionError: assert 'finite' == 'diverged'&#10;  &#10;  - diverged&#10;  + finite">ref = 'finite', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'finite' == 'diverged'
+E             
+E             - diverged
+E             + finite
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-collapsed]" time="0.001"><failure message="AssertionError: assert 'finite' == 'collapsed'&#10;  &#10;  - collapsed&#10;  + finite">ref = 'finite', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'finite' == 'collapsed'
+E             
+E             - collapsed
+E             + finite
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-zero]" time="0.001"><failure message="AssertionError: assert 'finite' == 'zero'&#10;  &#10;  - zero&#10;  + finite">ref = 'finite', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'finite' == 'zero'
+E             
+E             - zero
+E             + finite
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-nan]" time="0.000"><failure message="AssertionError: assert 'finite' == 'nan'&#10;  &#10;  - nan&#10;  + finite">ref = 'finite', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'finite' == 'nan'
+E             
+E             - nan
+E             + finite
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[finite-inf]" time="0.001"><failure message="AssertionError: assert 'finite' == 'inf'&#10;  &#10;  - inf&#10;  + finite">ref = 'finite', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'finite' == 'inf'
+E             
+E             - inf
+E             + finite
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-finite]" time="0.001"><failure message="AssertionError: assert 'diverged' == 'finite'&#10;  &#10;  - finite&#10;  + diverged">ref = 'diverged', pert = 'finite'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'diverged' == 'finite'
+E             
+E             - finite
+E             + diverged
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-diverged]" time="0.000"><failure message="assert 1 == 4">ref = 'diverged', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+            assert res["status"] == kind
+&gt;           assert res["stop_step"] == (6 if kind == "finite" else at)
+E           assert 1 == 4
+
+r2/tests/test_classification.py:26: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-collapsed]" time="0.001"><failure message="AssertionError: assert 'diverged' == 'collapsed'&#10;  &#10;  - collapsed&#10;  + diverged">ref = 'diverged', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'diverged' == 'collapsed'
+E             
+E             - collapsed
+E             + diverged
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-zero]" time="0.000"><failure message="AssertionError: assert 'diverged' == 'zero'&#10;  &#10;  - zero&#10;  + diverged">ref = 'diverged', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'diverged' == 'zero'
+E             
+E             - zero
+E             + diverged
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-nan]" time="0.000"><failure message="AssertionError: assert 'diverged' == 'nan'&#10;  &#10;  - nan&#10;  + diverged">ref = 'diverged', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'diverged' == 'nan'
+E             
+E             - nan
+E             + diverged
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[diverged-inf]" time="0.000"><failure message="AssertionError: assert 'diverged' == 'inf'&#10;  &#10;  - inf&#10;  + diverged">ref = 'diverged', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'diverged' == 'inf'
+E             
+E             - inf
+E             + diverged
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-finite]" time="0.001"><failure message="AssertionError: assert 'collapsed' == 'finite'&#10;  &#10;  - finite&#10;  + collapsed">ref = 'collapsed', pert = 'finite'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'collapsed' == 'finite'
+E             
+E             - finite
+E             + collapsed
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-diverged]" time="0.001"><failure message="AssertionError: assert 'collapsed' == 'diverged'&#10;  &#10;  - diverged&#10;  + collapsed">ref = 'collapsed', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'collapsed' == 'diverged'
+E             
+E             - diverged
+E             + collapsed
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-collapsed]" time="0.000"><failure message="assert 1 == 4">ref = 'collapsed', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+            assert res["status"] == kind
+&gt;           assert res["stop_step"] == (6 if kind == "finite" else at)
+E           assert 1 == 4
+
+r2/tests/test_classification.py:26: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-zero]" time="0.001"><failure message="AssertionError: assert 'collapsed' == 'zero'&#10;  &#10;  - zero&#10;  + collapsed">ref = 'collapsed', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'collapsed' == 'zero'
+E             
+E             - zero
+E             + collapsed
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-nan]" time="0.000"><failure message="AssertionError: assert 'collapsed' == 'nan'&#10;  &#10;  - nan&#10;  + collapsed">ref = 'collapsed', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'collapsed' == 'nan'
+E             
+E             - nan
+E             + collapsed
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[collapsed-inf]" time="0.000"><failure message="AssertionError: assert 'collapsed' == 'inf'&#10;  &#10;  - inf&#10;  + collapsed">ref = 'collapsed', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'collapsed' == 'inf'
+E             
+E             - inf
+E             + collapsed
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-finite]" time="0.000"><failure message="AssertionError: assert 'zero' == 'finite'&#10;  &#10;  - finite&#10;  + zero">ref = 'zero', pert = 'finite'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'zero' == 'finite'
+E             
+E             - finite
+E             + zero
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-diverged]" time="0.001"><failure message="AssertionError: assert 'zero' == 'diverged'&#10;  &#10;  - diverged&#10;  + zero">ref = 'zero', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'zero' == 'diverged'
+E             
+E             - diverged
+E             + zero
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-collapsed]" time="0.001"><failure message="AssertionError: assert 'zero' == 'collapsed'&#10;  &#10;  - collapsed&#10;  + zero">ref = 'zero', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'zero' == 'collapsed'
+E             
+E             - collapsed
+E             + zero
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-zero]" time="0.000"><failure message="assert 1 == 4">ref = 'zero', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+            assert res["status"] == kind
+&gt;           assert res["stop_step"] == (6 if kind == "finite" else at)
+E           assert 1 == 4
+
+r2/tests/test_classification.py:26: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-nan]" time="0.000"><failure message="AssertionError: assert 'zero' == 'nan'&#10;  &#10;  - nan&#10;  + zero">ref = 'zero', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'zero' == 'nan'
+E             
+E             - nan
+E             + zero
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[zero-inf]" time="0.000"><failure message="AssertionError: assert 'zero' == 'inf'&#10;  &#10;  - inf&#10;  + zero">ref = 'zero', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'zero' == 'inf'
+E             
+E             - inf
+E             + zero
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-finite]" time="0.000"><failure message="AssertionError: assert 'nan' == 'finite'&#10;  &#10;  - finite&#10;  + nan">ref = 'nan', pert = 'finite'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'nan' == 'finite'
+E             
+E             - finite
+E             + nan
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-diverged]" time="0.001"><failure message="AssertionError: assert 'nan' == 'diverged'&#10;  &#10;  - diverged&#10;  + nan">ref = 'nan', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'nan' == 'diverged'
+E             
+E             - diverged
+E             + nan
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-collapsed]" time="0.000"><failure message="AssertionError: assert 'nan' == 'collapsed'&#10;  &#10;  - collapsed&#10;  + nan">ref = 'nan', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'nan' == 'collapsed'
+E             
+E             - collapsed
+E             + nan
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-zero]" time="0.000"><failure message="AssertionError: assert 'nan' == 'zero'&#10;  &#10;  - zero&#10;  + nan">ref = 'nan', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'nan' == 'zero'
+E             
+E             - zero
+E             + nan
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-nan]" time="0.000"><failure message="assert 1 == 4">ref = 'nan', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+            assert res["status"] == kind
+&gt;           assert res["stop_step"] == (6 if kind == "finite" else at)
+E           assert 1 == 4
+
+r2/tests/test_classification.py:26: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[nan-inf]" time="0.000"><failure message="AssertionError: assert 'nan' == 'inf'&#10;  &#10;  - inf&#10;  + nan">ref = 'nan', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'nan' == 'inf'
+E             
+E             - inf
+E             + nan
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-finite]" time="0.000"><failure message="AssertionError: assert 'inf' == 'finite'&#10;  &#10;  - finite&#10;  + inf">ref = 'inf', pert = 'finite'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'inf' == 'finite'
+E             
+E             - finite
+E             + inf
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-diverged]" time="0.000"><failure message="AssertionError: assert 'inf' == 'diverged'&#10;  &#10;  - diverged&#10;  + inf">ref = 'inf', pert = 'diverged'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'inf' == 'diverged'
+E             
+E             - diverged
+E             + inf
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-collapsed]" time="0.000"><failure message="AssertionError: assert 'inf' == 'collapsed'&#10;  &#10;  - collapsed&#10;  + inf">ref = 'inf', pert = 'collapsed'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'inf' == 'collapsed'
+E             
+E             - collapsed
+E             + inf
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-zero]" time="0.001"><failure message="AssertionError: assert 'inf' == 'zero'&#10;  &#10;  - zero&#10;  + inf">ref = 'inf', pert = 'zero'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'inf' == 'zero'
+E             
+E             - zero
+E             + inf
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-nan]" time="0.000"><failure message="AssertionError: assert 'inf' == 'nan'&#10;  &#10;  - nan&#10;  + inf">ref = 'inf', pert = 'nan'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+&gt;           assert res["status"] == kind
+E           AssertionError: assert 'inf' == 'nan'
+E             
+E             - nan
+E             + inf
+
+r2/tests/test_classification.py:25: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_every_status_combination[inf-inf]" time="0.000"><failure message="assert 1 == 4">ref = 'inf', pert = 'inf'
+
+    @pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
+    def test_every_status_combination(ref, pert):
+        plan = [(ref, 2), (pert, 4)]
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
+        for res, (kind, at) in zip((r, p), plan):
+            assert res["status"] == kind
+&gt;           assert res["stop_step"] == (6 if kind == "finite" else at)
+E           assert 1 == 4
+
+r2/tests/test_classification.py:26: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_perturbed_keeps_evolving_after_reference_collapses" time="0.000"><failure message="AssertionError: assert ('collapsed',...collapsed', 1) == ('collapsed', 1, 'finite', 9)&#10;  &#10;  At index 2 diff: 'collapsed' != 'finite'&#10;  Use -v to get more diff">def test_perturbed_keeps_evolving_after_reference_collapses():
+        r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 9, C, advance=scripted([("collapsed", 1), ("finite", 99)]))
+&gt;       assert (r["status"], r["stop_step"], p["status"], p["stop_step"]) == ("collapsed", 1, "finite", 9)
+E       AssertionError: assert ('collapsed',...collapsed', 1) == ('collapsed', 1, 'finite', 9)
+E         
+E         At index 2 diff: 'collapsed' != 'finite'
+E         Use -v to get more diff
+
+r2/tests/test_classification.py:31: AssertionError</failure></testcase><testcase classname="r2.tests.test_classification" name="test_threshold_edges" time="0.000" /><testcase classname="r2.tests.test_path" name="test_order_and_noncommutation" time="0.000" /><testcase classname="r2.tests.test_path" name="test_concatenation" time="0.000" /><testcase classname="r2.tests.test_path" name="test_reversed_matrix_order_differs" time="0.000" /><testcase classname="r2.tests.test_path" name="test_reverse_path_inverts_only_for_orthogonal_transport" time="0.009" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets0-0]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets0-1]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets0-2]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets0-3]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets0-4]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets1-0]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets1-1]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets1-2]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets1-3]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets1-4]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets2-0]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets2-1]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets2-2]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets2-3]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_local_basis_covariance[dets2-4]" time="0.001" /><testcase classname="r2.tests.test_path" name="test_nonconsecutive_rejected" time="0.000" /></testsuite></testsuites>

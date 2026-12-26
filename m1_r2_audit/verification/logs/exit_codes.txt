@@ -1,0 +1,7 @@
+pytest_tests=0
+pytest_r1_tests=0
+pytest_r2_tests=0
+pytest_r3_tests=0
+compare=0
+mutation=0
+preexisting_unchanged=0

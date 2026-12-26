@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="32" time="0.752" timestamp="2026-12-26T20:30:09.355075+08:00" hostname="vm"><testcase classname="tests.test_m1" name="test_orthogonal[1]" time="0.010" /><testcase classname="tests.test_m1" name="test_orthogonal[-1]" time="0.001" /><testcase classname="tests.test_m1" name="test_aggregate_hand_computed" time="0.000" /><testcase classname="tests.test_m1" name="test_path_rejects_nonconsecutive" time="0.000" /><testcase classname="tests.test_m1" name="test_transport_not_forced_orthogonal" time="0.000" /><testcase classname="tests.test_m1" name="test_equivariance[1-const]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[1-tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[1-quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[2-const]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[2-tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[2-quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[4-const]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[4-tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[4-quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[8-const]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[8-tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[8-quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[16-const]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[16-tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_equivariance[16-quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[ring]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 112 / 128 (87.5%)&#10;First 5 mismatches are at indices:&#10; [1, 0, 0]: -0.768563523206089 (ACTUAL), -0.432203711966556 (DESIRED)&#10; [1, 0, 1]: 0.3896307381033982 (ACTUAL), 0.8399496594679148 (DESIRED)&#10; [1, 0, 2]: -2.104033700718449 (ACTUAL), -2.020819188164023 (DESIRED)&#10; [1, 0, 3]: 0.6337869205941219 (ACTUAL), 1.630900576387006 (DESIRED)&#10; [1, 1, 0]: -0.30414072244270696 (ACTUAL), -0.2671442263063859 (DESIRED)&#10;Max absolute difference among violations: 3.38016241&#10;Max relative difference among violations: 15.03328473&#10; ACTUAL: array([[[-0.415217,  2.114658, -2.016238,  1.268414],&#10;        [-0.248311,  0.25398 , -0.251767,  0.866891],&#10;        [-0.850237,  1.068329,  0.707866,  1.032183],...&#10; DESIRED: array([[[-0.415217,  2.114658, -2.016238,  1.268414],&#10;        [-0.248311,  0.25398 , -0.251767,  0.866891],&#10;        [-0.850237,  1.068329,  0.707866,  1.032183],...">g = 'ring'
+
+    @pytest.mark.parametrize("g", ["ring", "complete", "random", "star", "path"])
+    def test_vectorised_matches_reference(g):
+        _, e, U, w, psi = setup(g=g); phi = make_phi("quad", 4, 0)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), step_reference(psi, e, U, w, phi), rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 112 / 128 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1, 0, 0]: -0.768563523206089 (ACTUAL), -0.432203711966556 (DESIRED)
+E        [1, 0, 1]: 0.3896307381033982 (ACTUAL), 0.8399496594679148 (DESIRED)
+E        [1, 0, 2]: -2.104033700718449 (ACTUAL), -2.020819188164023 (DESIRED)
+E        [1, 0, 3]: 0.6337869205941219 (ACTUAL), 1.630900576387006 (DESIRED)
+E        [1, 1, 0]: -0.30414072244270696 (ACTUAL), -0.2671442263063859 (DESIRED)
+E       Max absolute difference among violations: 3.38016241
+E       Max relative difference among violations: 15.03328473
+E        ACTUAL: array([[[-0.415217,  2.114658, -2.016238,  1.268414],
+E               [-0.248311,  0.25398 , -0.251767,  0.866891],
+E               [-0.850237,  1.068329,  0.707866,  1.032183],...
+E        DESIRED: array([[[-0.415217,  2.114658, -2.016238,  1.268414],
+E               [-0.248311,  0.25398 , -0.251767,  0.866891],
+E               [-0.850237,  1.068329,  0.707866,  1.032183],...
+
+tests/test_m1.py:43: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[complete]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 112 / 128 (87.5%)&#10;First 5 mismatches are at indices:&#10; [1, 0, 0]: -0.29588706780809887 (ACTUAL), -0.30076259278596373 (DESIRED)&#10; [1, 0, 1]: -0.006361421892436131 (ACTUAL), 0.07312389430818637 (DESIRED)&#10; [1, 0, 2]: -0.5706510927461758 (ACTUAL), -0.5381542624149779 (DESIRED)&#10; [1, 0, 3]: 0.47951054703958257 (ACTUAL), 0.5603184320600376 (DESIRED)&#10; [1, 1, 0]: -0.36651238562783867 (ACTUAL), -0.4016147501055127 (DESIRED)&#10;Max absolute difference among violations: 0.58661643&#10;Max relative difference among violations: 15.12819746&#10; ACTUAL: array([[[ 9.557938e-01, -4.798821e-01,  1.079191e+00, -1.067577e+00],&#10;        [-1.454933e+00, -1.236650e+00,  1.207982e+00,  2.850507e-02],&#10;        [ 1.574620e+00,  7.615481e-01,  2.847825e-01,  3.937961e-01],...&#10; DESIRED: array([[[ 0.955794, -0.479882,  1.079191, -1.067577],&#10;        [-1.454933, -1.23665 ,  1.207982,  0.028505],&#10;        [ 1.57462 ,  0.761548,  0.284782,  0.393796],...">g = 'complete'
+
+    @pytest.mark.parametrize("g", ["ring", "complete", "random", "star", "path"])
+    def test_vectorised_matches_reference(g):
+        _, e, U, w, psi = setup(g=g); phi = make_phi("quad", 4, 0)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), step_reference(psi, e, U, w, phi), rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 112 / 128 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1, 0, 0]: -0.29588706780809887 (ACTUAL), -0.30076259278596373 (DESIRED)
+E        [1, 0, 1]: -0.006361421892436131 (ACTUAL), 0.07312389430818637 (DESIRED)
+E        [1, 0, 2]: -0.5706510927461758 (ACTUAL), -0.5381542624149779 (DESIRED)
+E        [1, 0, 3]: 0.47951054703958257 (ACTUAL), 0.5603184320600376 (DESIRED)
+E        [1, 1, 0]: -0.36651238562783867 (ACTUAL), -0.4016147501055127 (DESIRED)
+E       Max absolute difference among violations: 0.58661643
+E       Max relative difference among violations: 15.12819746
+E        ACTUAL: array([[[ 9.557938e-01, -4.798821e-01,  1.079191e+00, -1.067577e+00],
+E               [-1.454933e+00, -1.236650e+00,  1.207982e+00,  2.850507e-02],
+E               [ 1.574620e+00,  7.615481e-01,  2.847825e-01,  3.937961e-01],...
+E        DESIRED: array([[[ 0.955794, -0.479882,  1.079191, -1.067577],
+E               [-1.454933, -1.23665 ,  1.207982,  0.028505],
+E               [ 1.57462 ,  0.761548,  0.284782,  0.393796],...
+
+tests/test_m1.py:43: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[random]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 112 / 128 (87.5%)&#10;First 5 mismatches are at indices:&#10; [1, 0, 0]: -2.100344054069458 (ACTUAL), -2.0781765827146548 (DESIRED)&#10; [1, 0, 1]: 3.2068270002157293 (ACTUAL), 3.370396141024916 (DESIRED)&#10; [1, 0, 2]: -1.423957850563827 (ACTUAL), -1.4700880269699226 (DESIRED)&#10; [1, 0, 3]: 3.4040546782291434 (ACTUAL), 3.390882586132219 (DESIRED)&#10; [1, 1, 0]: -1.6142411607272993 (ACTUAL), -1.4693355969600157 (DESIRED)&#10;Max absolute difference among violations: 1.1563822&#10;Max relative difference among violations: 57.97384549&#10; ACTUAL: array([[[ -0.609165,  -0.189994,  -0.880174,   0.662798],&#10;        [ -0.288262,  -1.261964,   0.154215,  -0.66725 ],&#10;        [  0.935802,  -0.539081,   0.18857 ,  -0.08713 ],...&#10; DESIRED: array([[[-6.091654e-01, -1.899937e-01, -8.801736e-01,  6.627977e-01],&#10;        [-2.882620e-01, -1.261964e+00,  1.542152e-01, -6.672496e-01],&#10;        [ 9.358017e-01, -5.390812e-01,  1.885702e-01, -8.712966e-02],...">g = 'random'
+
+    @pytest.mark.parametrize("g", ["ring", "complete", "random", "star", "path"])
+    def test_vectorised_matches_reference(g):
+        _, e, U, w, psi = setup(g=g); phi = make_phi("quad", 4, 0)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), step_reference(psi, e, U, w, phi), rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 112 / 128 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1, 0, 0]: -2.100344054069458 (ACTUAL), -2.0781765827146548 (DESIRED)
+E        [1, 0, 1]: 3.2068270002157293 (ACTUAL), 3.370396141024916 (DESIRED)
+E        [1, 0, 2]: -1.423957850563827 (ACTUAL), -1.4700880269699226 (DESIRED)
+E        [1, 0, 3]: 3.4040546782291434 (ACTUAL), 3.390882586132219 (DESIRED)
+E        [1, 1, 0]: -1.6142411607272993 (ACTUAL), -1.4693355969600157 (DESIRED)
+E       Max absolute difference among violations: 1.1563822
+E       Max relative difference among violations: 57.97384549
+E        ACTUAL: array([[[ -0.609165,  -0.189994,  -0.880174,   0.662798],
+E               [ -0.288262,  -1.261964,   0.154215,  -0.66725 ],
+E               [  0.935802,  -0.539081,   0.18857 ,  -0.08713 ],...
+E        DESIRED: array([[[-6.091654e-01, -1.899937e-01, -8.801736e-01,  6.627977e-01],
+E               [-2.882620e-01, -1.261964e+00,  1.542152e-01, -6.672496e-01],
+E               [ 9.358017e-01, -5.390812e-01,  1.885702e-01, -8.712966e-02],...
+
+tests/test_m1.py:43: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[star]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 112 / 128 (87.5%)&#10;First 5 mismatches are at indices:&#10; [1, 0, 0]: 0.3977805193892764 (ACTUAL), -2.8090828650142705 (DESIRED)&#10; [1, 0, 1]: -0.5875234056489944 (ACTUAL), -2.610149119779612 (DESIRED)&#10; [1, 0, 2]: 0.7798374439308642 (ACTUAL), -1.7054126664480564 (DESIRED)&#10; [1, 0, 3]: -1.24020722654425 (ACTUAL), -3.8534927877289555 (DESIRED)&#10; [1, 1, 0]: 4.521193902386503 (ACTUAL), 11.091954710044318 (DESIRED)&#10;Max absolute difference among violations: 31.06955435&#10;Max relative difference among violations: 11.74949412&#10; ACTUAL: array([[[  1.035515,  -0.918182,   1.456416,   0.035909],&#10;        [ -2.465961,  -0.58974 ,  -0.803185,  -0.293975],&#10;        [ -2.169004,   0.394249,   1.001352,   0.903625],...&#10; DESIRED: array([[[ 1.035515e+00, -9.181825e-01,  1.456416e+00,  3.590930e-02],&#10;        [-2.465961e+00, -5.897400e-01, -8.031849e-01, -2.939749e-01],&#10;        [-2.169004e+00,  3.942492e-01,  1.001352e+00,  9.036245e-01],...">g = 'star'
+
+    @pytest.mark.parametrize("g", ["ring", "complete", "random", "star", "path"])
+    def test_vectorised_matches_reference(g):
+        _, e, U, w, psi = setup(g=g); phi = make_phi("quad", 4, 0)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), step_reference(psi, e, U, w, phi), rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 112 / 128 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1, 0, 0]: 0.3977805193892764 (ACTUAL), -2.8090828650142705 (DESIRED)
+E        [1, 0, 1]: -0.5875234056489944 (ACTUAL), -2.610149119779612 (DESIRED)
+E        [1, 0, 2]: 0.7798374439308642 (ACTUAL), -1.7054126664480564 (DESIRED)
+E        [1, 0, 3]: -1.24020722654425 (ACTUAL), -3.8534927877289555 (DESIRED)
+E        [1, 1, 0]: 4.521193902386503 (ACTUAL), 11.091954710044318 (DESIRED)
+E       Max absolute difference among violations: 31.06955435
+E       Max relative difference among violations: 11.74949412
+E        ACTUAL: array([[[  1.035515,  -0.918182,   1.456416,   0.035909],
+E               [ -2.465961,  -0.58974 ,  -0.803185,  -0.293975],
+E               [ -2.169004,   0.394249,   1.001352,   0.903625],...
+E        DESIRED: array([[[ 1.035515e+00, -9.181825e-01,  1.456416e+00,  3.590930e-02],
+E               [-2.465961e+00, -5.897400e-01, -8.031849e-01, -2.939749e-01],
+E               [-2.169004e+00,  3.942492e-01,  1.001352e+00,  9.036245e-01],...
+
+tests/test_m1.py:43: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[path]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 112 / 128 (87.5%)&#10;First 5 mismatches are at indices:&#10; [1, 0, 0]: -0.015309078455199123 (ACTUAL), -0.23883919386161956 (DESIRED)&#10; [1, 0, 1]: 0.7168933302030556 (ACTUAL), 0.4072436480874629 (DESIRED)&#10; [1, 0, 2]: -1.1250179469327561 (ACTUAL), -1.3731401162861265 (DESIRED)&#10; [1, 0, 3]: 0.5686741413466019 (ACTUAL), 0.5437193358926964 (DESIRED)&#10; [1, 1, 0]: -0.5232092596507055 (ACTUAL), -0.3023018682774426 (DESIRED)&#10;Max absolute difference among violations: 7.09037431&#10;Max relative difference among violations: 56.43907234&#10; ACTUAL: array([[[ 4.891237e-02, -1.112237e+00,  8.883633e-01, -5.674078e-01],&#10;        [ 9.559775e-01,  8.445225e-01,  1.165703e+00, -5.877029e-01],&#10;        [-2.622521e-01, -8.432504e-01,  1.320384e+00,  1.657201e-02],...&#10; DESIRED: array([[[ 4.891237e-02, -1.112237e+00,  8.883633e-01, -5.674078e-01],&#10;        [ 9.559775e-01,  8.445225e-01,  1.165703e+00, -5.877029e-01],&#10;        [-2.622521e-01, -8.432504e-01,  1.320384e+00,  1.657201e-02],...">g = 'path'
+
+    @pytest.mark.parametrize("g", ["ring", "complete", "random", "star", "path"])
+    def test_vectorised_matches_reference(g):
+        _, e, U, w, psi = setup(g=g); phi = make_phi("quad", 4, 0)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), step_reference(psi, e, U, w, phi), rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 112 / 128 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1, 0, 0]: -0.015309078455199123 (ACTUAL), -0.23883919386161956 (DESIRED)
+E        [1, 0, 1]: 0.7168933302030556 (ACTUAL), 0.4072436480874629 (DESIRED)
+E        [1, 0, 2]: -1.1250179469327561 (ACTUAL), -1.3731401162861265 (DESIRED)
+E        [1, 0, 3]: 0.5686741413466019 (ACTUAL), 0.5437193358926964 (DESIRED)
+E        [1, 1, 0]: -0.5232092596507055 (ACTUAL), -0.3023018682774426 (DESIRED)
+E       Max absolute difference among violations: 7.09037431
+E       Max relative difference among violations: 56.43907234
+E        ACTUAL: array([[[ 4.891237e-02, -1.112237e+00,  8.883633e-01, -5.674078e-01],
+E               [ 9.559775e-01,  8.445225e-01,  1.165703e+00, -5.877029e-01],
+E               [-2.622521e-01, -8.432504e-01,  1.320384e+00,  1.657201e-02],...
+E        DESIRED: array([[[ 4.891237e-02, -1.112237e+00,  8.883633e-01, -5.674078e-01],
+E               [ 9.559775e-01,  8.445225e-01,  1.165703e+00, -5.877029e-01],
+E               [-2.622521e-01, -8.432504e-01,  1.320384e+00,  1.657201e-02],...
+
+tests/test_m1.py:43: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_rank_exact_arithmetic" time="0.620" /><testcase classname="tests.test_m1" name="test_inplace_depends_on_order" time="0.001"><failure message="assert (0.44191071125404596 == 0)">def test_inplace_depends_on_order():
+&gt;       r = inplace_path(); assert r["reverse"] == 0 and r["forward"] &gt; 1e-3
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (0.44191071125404596 == 0)
+
+tests/test_m1.py:49: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_zero_state[const]" time="0.001" /><testcase classname="tests.test_m1" name="test_zero_state[tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_zero_state[quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_empty_graph" time="0.000" /><testcase classname="tests.test_m1" name="test_bitwise_repeatable" time="0.001" /></testsuite></testsuites>

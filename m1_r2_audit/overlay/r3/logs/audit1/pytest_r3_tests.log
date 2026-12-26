@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/m1
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 26 items
+
+r3/tests/test_audit.py::test_manifest_clean_tree_passes PASSED           [  3%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-missing] PASSED   [  7%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-changed] PASSED   [ 11%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-extra0] PASSED    [ 15%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-extra1] PASSED    [ 19%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-extra2] PASSED    [ 23%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-extra3] PASSED    [ 26%]
+r3/tests/test_audit.py::test_manifest_detects[<lambda>-extra4] PASSED    [ 30%]
+r3/tests/test_audit.py::test_manifest_stated_exclusions_only PASSED      [ 34%]
+r3/tests/test_audit.py::test_judge[results0-valid] PASSED                [ 38%]
+r3/tests/test_audit.py::test_judge[results1-valid] PASSED                [ 42%]
+r3/tests/test_audit.py::test_judge[results2-unverified] PASSED           [ 46%]
+r3/tests/test_audit.py::test_judge[results3-unverified] PASSED           [ 50%]
+r3/tests/test_audit.py::test_judge[results4-unverified] PASSED           [ 53%]
+r3/tests/test_audit.py::test_judge[results5-invalid_error_only] PASSED   [ 57%]
+r3/tests/test_audit.py::test_judge[results6-not_detected] PASSED         [ 61%]
+r3/tests/test_audit.py::test_judge_ignores_tests_failing_on_baseline PASSED [ 65%]
+r3/tests/test_audit.py::test_compare_consistent_regardless_of_order PASSED [ 69%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>0] PASSED [ 73%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>1] PASSED [ 76%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>2] PASSED [ 80%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>3] PASSED [ 84%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>4] PASSED [ 88%]
+r3/tests/test_audit.py::test_compare_bad_correspondence_is_unverified[<lambda>5] PASSED [ 92%]
+r3/tests/test_audit.py::test_compare_reports_changes[edit0] PASSED       [ 96%]
+r3/tests/test_audit.py::test_compare_reports_changes[edit1] PASSED       [100%]
+
+============================== 26 passed in 0.05s ==============================

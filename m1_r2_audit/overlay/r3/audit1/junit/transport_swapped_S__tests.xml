@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="15" skipped="0" tests="32" time="0.790" timestamp="2026-12-26T20:22:41.138600+08:00" hostname="vm"><testcase classname="tests.test_m1" name="test_orthogonal[1]" time="0.010" /><testcase classname="tests.test_m1" name="test_orthogonal[-1]" time="0.001" /><testcase classname="tests.test_m1" name="test_aggregate_hand_computed" time="0.000" /><testcase classname="tests.test_m1" name="test_path_rejects_nonconsecutive" time="0.000" /><testcase classname="tests.test_m1" name="test_transport_not_forced_orthogonal" time="0.000" /><testcase classname="tests.test_m1" name="test_equivariance[1-const]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 32 / 32 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.4975329117802175 (ACTUAL), -0.18472441423595531 (DESIRED)&#10; [0, 1, 0]: -0.006069524026415288 (ACTUAL), 0.0053988592897114 (DESIRED)&#10; [0, 2, 0]: 0.01606857246777465 (ACTUAL), -0.05918183056807157 (DESIRED)&#10; [0, 3, 0]: 0.050903393896666635 (ACTUAL), 0.19469379185252073 (DESIRED)&#10; [1, 0, 0]: 0.09845408613752976 (ACTUAL), 0.30305294805392796 (DESIRED)&#10;Max absolute difference among violations: 0.85819148&#10;Max relative difference among violations: 329.95022385&#10; ACTUAL: array([[[ 0.497533],&#10;        [-0.00607 ],&#10;        [ 0.016069],...&#10; DESIRED: array([[[-0.184724],&#10;        [ 0.005399],&#10;        [-0.059182],...">kind = 'const', K = 1
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 32 / 32 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.4975329117802175 (ACTUAL), -0.18472441423595531 (DESIRED)
+E        [0, 1, 0]: -0.006069524026415288 (ACTUAL), 0.0053988592897114 (DESIRED)
+E        [0, 2, 0]: 0.01606857246777465 (ACTUAL), -0.05918183056807157 (DESIRED)
+E        [0, 3, 0]: 0.050903393896666635 (ACTUAL), 0.19469379185252073 (DESIRED)
+E        [1, 0, 0]: 0.09845408613752976 (ACTUAL), 0.30305294805392796 (DESIRED)
+E       Max absolute difference among violations: 0.85819148
+E       Max relative difference among violations: 329.95022385
+E        ACTUAL: array([[[ 0.497533],
+E               [-0.00607 ],
+E               [ 0.016069],...
+E        DESIRED: array([[[-0.184724],
+E               [ 0.005399],
+E               [-0.059182],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[1-tanh]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 32 / 32 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.2877141028387776 (ACTUAL), 0.20310934301538144 (DESIRED)&#10; [0, 1, 0]: 0.0628768762445567 (ACTUAL), 0.2669509775230198 (DESIRED)&#10; [0, 2, 0]: 0.12153577765755554 (ACTUAL), 0.4334830837862171 (DESIRED)&#10; [0, 3, 0]: -0.03786781816496235 (ACTUAL), -0.14639906683201098 (DESIRED)&#10; [1, 0, 0]: 0.021870240290775913 (ACTUAL), -0.07775760459156741 (DESIRED)&#10;Max absolute difference among violations: 0.52786958&#10;Max relative difference among violations: 8.57192351&#10; ACTUAL: array([[[ 0.287714],&#10;        [ 0.062877],&#10;        [ 0.121536],...&#10; DESIRED: array([[[ 0.203109],&#10;        [ 0.266951],&#10;        [ 0.433483],...">kind = 'tanh', K = 1
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 32 / 32 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.2877141028387776 (ACTUAL), 0.20310934301538144 (DESIRED)
+E        [0, 1, 0]: 0.0628768762445567 (ACTUAL), 0.2669509775230198 (DESIRED)
+E        [0, 2, 0]: 0.12153577765755554 (ACTUAL), 0.4334830837862171 (DESIRED)
+E        [0, 3, 0]: -0.03786781816496235 (ACTUAL), -0.14639906683201098 (DESIRED)
+E        [1, 0, 0]: 0.021870240290775913 (ACTUAL), -0.07775760459156741 (DESIRED)
+E       Max absolute difference among violations: 0.52786958
+E       Max relative difference among violations: 8.57192351
+E        ACTUAL: array([[[ 0.287714],
+E               [ 0.062877],
+E               [ 0.121536],...
+E        DESIRED: array([[[ 0.203109],
+E               [ 0.266951],
+E               [ 0.433483],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[1-quad]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 32 / 32 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.4281791717340223 (ACTUAL), 0.34289379182450197 (DESIRED)&#10; [0, 1, 0]: 0.08970512233576312 (ACTUAL), 0.43809813891595184 (DESIRED)&#10; [0, 2, 0]: 0.1743294594357901 (ACTUAL), 0.7148397013464549 (DESIRED)&#10; [0, 3, 0]: -0.05243290472270325 (ACTUAL), -0.25027251570996256 (DESIRED)&#10; [1, 0, 0]: 0.032246973186094235 (ACTUAL), -0.11414588846876147 (DESIRED)&#10;Max absolute difference among violations: 2.71393321&#10;Max relative difference among violations: 14.40158394&#10; ACTUAL: array([[[ 0.428179],&#10;        [ 0.089705],&#10;        [ 0.174329],...&#10; DESIRED: array([[[ 0.342894],&#10;        [ 0.438098],&#10;        [ 0.71484 ],...">kind = 'quad', K = 1
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 32 / 32 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.4281791717340223 (ACTUAL), 0.34289379182450197 (DESIRED)
+E        [0, 1, 0]: 0.08970512233576312 (ACTUAL), 0.43809813891595184 (DESIRED)
+E        [0, 2, 0]: 0.1743294594357901 (ACTUAL), 0.7148397013464549 (DESIRED)
+E        [0, 3, 0]: -0.05243290472270325 (ACTUAL), -0.25027251570996256 (DESIRED)
+E        [1, 0, 0]: 0.032246973186094235 (ACTUAL), -0.11414588846876147 (DESIRED)
+E       Max absolute difference among violations: 2.71393321
+E       Max relative difference among violations: 14.40158394
+E        ACTUAL: array([[[ 0.428179],
+E               [ 0.089705],
+E               [ 0.174329],...
+E        DESIRED: array([[[ 0.342894],
+E               [ 0.438098],
+E               [ 0.71484 ],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[2-const]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 64 / 64 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.03777819635067736 (ACTUAL), 0.1559469615356926 (DESIRED)&#10; [0, 0, 1]: -0.12323266506511131 (ACTUAL), -0.49722185638378624 (DESIRED)&#10; [0, 1, 0]: 0.7539728602685444 (ACTUAL), 0.8401769789725888 (DESIRED)&#10; [0, 1, 1]: -0.41683463503587687 (ACTUAL), -0.3631427303204183 (DESIRED)&#10; [0, 2, 0]: 0.14789736594256483 (ACTUAL), -0.08061924497763298 (DESIRED)&#10;Max absolute difference among violations: 0.96461408&#10;Max relative difference among violations: 108.07723055&#10; ACTUAL: array([[[ 0.037778, -0.123233],&#10;        [ 0.753973, -0.416835],&#10;        [ 0.147897, -0.020502],...&#10; DESIRED: array([[[ 0.155947, -0.497222],&#10;        [ 0.840177, -0.363143],&#10;        [-0.080619,  0.407389],...">kind = 'const', K = 2
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 64 / 64 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.03777819635067736 (ACTUAL), 0.1559469615356926 (DESIRED)
+E        [0, 0, 1]: -0.12323266506511131 (ACTUAL), -0.49722185638378624 (DESIRED)
+E        [0, 1, 0]: 0.7539728602685444 (ACTUAL), 0.8401769789725888 (DESIRED)
+E        [0, 1, 1]: -0.41683463503587687 (ACTUAL), -0.3631427303204183 (DESIRED)
+E        [0, 2, 0]: 0.14789736594256483 (ACTUAL), -0.08061924497763298 (DESIRED)
+E       Max absolute difference among violations: 0.96461408
+E       Max relative difference among violations: 108.07723055
+E        ACTUAL: array([[[ 0.037778, -0.123233],
+E               [ 0.753973, -0.416835],
+E               [ 0.147897, -0.020502],...
+E        DESIRED: array([[[ 0.155947, -0.497222],
+E               [ 0.840177, -0.363143],
+E               [-0.080619,  0.407389],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[2-tanh]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 64 / 64 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.09651292728851246 (ACTUAL), 0.1619987685741991 (DESIRED)&#10; [0, 0, 1]: -0.16840283310905202 (ACTUAL), -0.31579934695698314 (DESIRED)&#10; [0, 1, 0]: 0.07289057396646087 (ACTUAL), 0.13075450204107297 (DESIRED)&#10; [0, 1, 1]: 0.3146274372387994 (ACTUAL), 0.3298334544364776 (DESIRED)&#10; [0, 2, 0]: -0.14737853550121832 (ACTUAL), -0.244764585994187 (DESIRED)&#10;Max absolute difference among violations: 0.90741362&#10;Max relative difference among violations: 385.72820592&#10; ACTUAL: array([[[ 0.096513, -0.168403],&#10;        [ 0.072891,  0.314627],&#10;        [-0.147379,  0.332081],...&#10; DESIRED: array([[[ 1.619988e-01, -3.157993e-01],&#10;        [ 1.307545e-01,  3.298335e-01],&#10;        [-2.447646e-01,  4.784455e-01],...">kind = 'tanh', K = 2
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 64 / 64 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.09651292728851246 (ACTUAL), 0.1619987685741991 (DESIRED)
+E        [0, 0, 1]: -0.16840283310905202 (ACTUAL), -0.31579934695698314 (DESIRED)
+E        [0, 1, 0]: 0.07289057396646087 (ACTUAL), 0.13075450204107297 (DESIRED)
+E        [0, 1, 1]: 0.3146274372387994 (ACTUAL), 0.3298334544364776 (DESIRED)
+E        [0, 2, 0]: -0.14737853550121832 (ACTUAL), -0.244764585994187 (DESIRED)
+E       Max absolute difference among violations: 0.90741362
+E       Max relative difference among violations: 385.72820592
+E        ACTUAL: array([[[ 0.096513, -0.168403],
+E               [ 0.072891,  0.314627],
+E               [-0.147379,  0.332081],...
+E        DESIRED: array([[[ 1.619988e-01, -3.157993e-01],
+E               [ 1.307545e-01,  3.298335e-01],
+E               [-2.447646e-01,  4.784455e-01],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[2-quad]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 64 / 64 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.21244034721869484 (ACTUAL), 0.3497140605198762 (DESIRED)&#10; [0, 0, 1]: -0.36914981771737965 (ACTUAL), -0.7487159338831124 (DESIRED)&#10; [0, 1, 0]: 0.16167398564853905 (ACTUAL), 0.28639390689605304 (DESIRED)&#10; [0, 1, 1]: 0.6985599697125465 (ACTUAL), 0.7242367251363157 (DESIRED)&#10; [0, 2, 0]: -0.3267390439398152 (ACTUAL), -0.5341356247822391 (DESIRED)&#10;Max absolute difference among violations: 2.08069112&#10;Max relative difference among violations: 12.54753952&#10; ACTUAL: array([[[ 2.124403e-01, -3.691498e-01],&#10;        [ 1.616740e-01,  6.985600e-01],&#10;        [-3.267390e-01,  7.211188e-01],...&#10; DESIRED: array([[[ 0.349714, -0.748716],&#10;        [ 0.286394,  0.724237],&#10;        [-0.534136,  1.091626],...">kind = 'quad', K = 2
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 64 / 64 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.21244034721869484 (ACTUAL), 0.3497140605198762 (DESIRED)
+E        [0, 0, 1]: -0.36914981771737965 (ACTUAL), -0.7487159338831124 (DESIRED)
+E        [0, 1, 0]: 0.16167398564853905 (ACTUAL), 0.28639390689605304 (DESIRED)
+E        [0, 1, 1]: 0.6985599697125465 (ACTUAL), 0.7242367251363157 (DESIRED)
+E        [0, 2, 0]: -0.3267390439398152 (ACTUAL), -0.5341356247822391 (DESIRED)
+E       Max absolute difference among violations: 2.08069112
+E       Max relative difference among violations: 12.54753952
+E        ACTUAL: array([[[ 2.124403e-01, -3.691498e-01],
+E               [ 1.616740e-01,  6.985600e-01],
+E               [-3.267390e-01,  7.211188e-01],...
+E        DESIRED: array([[[ 0.349714, -0.748716],
+E               [ 0.286394,  0.724237],
+E               [-0.534136,  1.091626],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[4-const]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 128 / 128 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.5745372096808313 (ACTUAL), -0.4316078861789806 (DESIRED)&#10; [0, 0, 1]: -0.1864671056254058 (ACTUAL), -0.3364252848742192 (DESIRED)&#10; [0, 0, 2]: 0.14070633948023079 (ACTUAL), 0.02628544246124208 (DESIRED)&#10; [0, 0, 3]: -0.41421709396287376 (ACTUAL), 0.18401265237065723 (DESIRED)&#10; [0, 1, 0]: 0.18518622777757668 (ACTUAL), 0.14404219516381458 (DESIRED)&#10;Max absolute difference among violations: 1.03477672&#10;Max relative difference among violations: 19.35655049&#10; ACTUAL: array([[[-0.574537, -0.186467,  0.140706, -0.414217],&#10;        [ 0.185186,  0.336555, -0.361986,  0.866433],&#10;        [ 0.108467,  1.322455,  0.078429, -0.343625],...&#10; DESIRED: array([[[-0.431608, -0.336425,  0.026285,  0.184013],&#10;        [ 0.144042, -0.079527, -0.570637,  0.301687],&#10;        [ 0.311515,  1.408854,  0.173811, -0.240836],...">kind = 'const', K = 4
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 128 / 128 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.5745372096808313 (ACTUAL), -0.4316078861789806 (DESIRED)
+E        [0, 0, 1]: -0.1864671056254058 (ACTUAL), -0.3364252848742192 (DESIRED)
+E        [0, 0, 2]: 0.14070633948023079 (ACTUAL), 0.02628544246124208 (DESIRED)
+E        [0, 0, 3]: -0.41421709396287376 (ACTUAL), 0.18401265237065723 (DESIRED)
+E        [0, 1, 0]: 0.18518622777757668 (ACTUAL), 0.14404219516381458 (DESIRED)
+E       Max absolute difference among violations: 1.03477672
+E       Max relative difference among violations: 19.35655049
+E        ACTUAL: array([[[-0.574537, -0.186467,  0.140706, -0.414217],
+E               [ 0.185186,  0.336555, -0.361986,  0.866433],
+E               [ 0.108467,  1.322455,  0.078429, -0.343625],...
+E        DESIRED: array([[[-0.431608, -0.336425,  0.026285,  0.184013],
+E               [ 0.144042, -0.079527, -0.570637,  0.301687],
+E               [ 0.311515,  1.408854,  0.173811, -0.240836],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[4-tanh]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 128 / 128 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.28659122784371915 (ACTUAL), -0.23096593321684106 (DESIRED)&#10; [0, 0, 1]: -0.03474025595047687 (ACTUAL), -0.0724276016384911 (DESIRED)&#10; [0, 0, 2]: 0.03184488760614488 (ACTUAL), -0.03181946657110483 (DESIRED)&#10; [0, 0, 3]: -0.09285191754885912 (ACTUAL), 0.10022987559686967 (DESIRED)&#10; [0, 1, 0]: 0.01992315838639453 (ACTUAL), -0.024912859673014466 (DESIRED)&#10;Max absolute difference among violations: 0.51333128&#10;Max relative difference among violations: 20.42016839&#10; ACTUAL: array([[[-0.286591, -0.03474 ,  0.031845, -0.092852],&#10;        [ 0.019923,  0.100842, -0.12083 ,  0.194834],&#10;        [ 0.330338,  0.292739,  0.159036, -0.194517],...&#10; DESIRED: array([[[-0.230966, -0.072428, -0.031819,  0.10023 ],&#10;        [-0.024913, -0.046636, -0.188922,  0.03561 ],&#10;        [ 0.413679,  0.345623,  0.217371, -0.154206],...">kind = 'tanh', K = 4
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 128 / 128 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.28659122784371915 (ACTUAL), -0.23096593321684106 (DESIRED)
+E        [0, 0, 1]: -0.03474025595047687 (ACTUAL), -0.0724276016384911 (DESIRED)
+E        [0, 0, 2]: 0.03184488760614488 (ACTUAL), -0.03181946657110483 (DESIRED)
+E        [0, 0, 3]: -0.09285191754885912 (ACTUAL), 0.10022987559686967 (DESIRED)
+E        [0, 1, 0]: 0.01992315838639453 (ACTUAL), -0.024912859673014466 (DESIRED)
+E       Max absolute difference among violations: 0.51333128
+E       Max relative difference among violations: 20.42016839
+E        ACTUAL: array([[[-0.286591, -0.03474 ,  0.031845, -0.092852],
+E               [ 0.019923,  0.100842, -0.12083 ,  0.194834],
+E               [ 0.330338,  0.292739,  0.159036, -0.194517],...
+E        DESIRED: array([[[-0.230966, -0.072428, -0.031819,  0.10023 ],
+E               [-0.024913, -0.046636, -0.188922,  0.03561 ],
+E               [ 0.413679,  0.345623,  0.217371, -0.154206],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[4-quad]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 128 / 128 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.8842973817115912 (ACTUAL), -0.6959752550488625 (DESIRED)&#10; [0, 0, 1]: -0.14022137017275133 (ACTUAL), -0.24765156204403097 (DESIRED)&#10; [0, 0, 2]: 0.09202743103131414 (ACTUAL), -0.10429771616089437 (DESIRED)&#10; [0, 0, 3]: -0.31417528776379106 (ACTUAL), 0.27225410811710715 (DESIRED)&#10; [0, 1, 0]: 0.09223036211795108 (ACTUAL), -0.0522600002982232 (DESIRED)&#10;Max absolute difference among violations: 1.67326675&#10;Max relative difference among violations: 53.22451525&#10; ACTUAL: array([[[-8.842974e-01, -1.402214e-01,  9.202743e-02, -3.141753e-01],&#10;        [ 9.223036e-02,  3.260662e-01, -4.078992e-01,  7.119225e-01],&#10;        [ 9.880770e-01,  9.365204e-01,  4.904886e-01, -5.492751e-01],...&#10; DESIRED: array([[[-6.959753e-01, -2.476516e-01, -1.042977e-01,  2.722541e-01],&#10;        [-5.226000e-02, -1.327560e-01, -6.092400e-01,  1.783635e-01],&#10;        [ 1.227361e+00,  1.098747e+00,  6.766257e-01, -4.135010e-01],...">kind = 'quad', K = 4
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 128 / 128 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.8842973817115912 (ACTUAL), -0.6959752550488625 (DESIRED)
+E        [0, 0, 1]: -0.14022137017275133 (ACTUAL), -0.24765156204403097 (DESIRED)
+E        [0, 0, 2]: 0.09202743103131414 (ACTUAL), -0.10429771616089437 (DESIRED)
+E        [0, 0, 3]: -0.31417528776379106 (ACTUAL), 0.27225410811710715 (DESIRED)
+E        [0, 1, 0]: 0.09223036211795108 (ACTUAL), -0.0522600002982232 (DESIRED)
+E       Max absolute difference among violations: 1.67326675
+E       Max relative difference among violations: 53.22451525
+E        ACTUAL: array([[[-8.842974e-01, -1.402214e-01,  9.202743e-02, -3.141753e-01],
+E               [ 9.223036e-02,  3.260662e-01, -4.078992e-01,  7.119225e-01],
+E               [ 9.880770e-01,  9.365204e-01,  4.904886e-01, -5.492751e-01],...
+E        DESIRED: array([[[-6.959753e-01, -2.476516e-01, -1.042977e-01,  2.722541e-01],
+E               [-5.226000e-02, -1.327560e-01, -6.092400e-01,  1.783635e-01],
+E               [ 1.227361e+00,  1.098747e+00,  6.766257e-01, -4.135010e-01],...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[8-const]" time="0.003"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 256 / 256 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.3525022496431738 (ACTUAL), 0.2431150403213424 (DESIRED)&#10; [0, 0, 1]: -0.2727734134914689 (ACTUAL), 0.16635284408806678 (DESIRED)&#10; [0, 0, 2]: 1.6779026767999008 (ACTUAL), 1.5336881284062749 (DESIRED)&#10; [0, 0, 3]: 0.3144548096152382 (ACTUAL), -0.06847223476004656 (DESIRED)&#10; [0, 0, 4]: 0.10731817726865817 (ACTUAL), 0.25523755503823997 (DESIRED)&#10;Max absolute difference among violations: 1.05085235&#10;Max relative difference among violations: 30.68118944&#10; ACTUAL: array([[[ 0.352502, -0.272773,  1.677903,  0.314455,  0.107318,&#10;          0.144688, -1.573908,  1.19307 ],&#10;        [ 1.0677  ,  1.221793, -0.906587, -0.039484, -0.364688,...&#10; DESIRED: array([[[ 0.243115,  0.166353,  1.533688, -0.068472,  0.255238,&#10;          0.910663, -1.777077,  1.35597 ],&#10;        [ 1.049346,  1.39086 , -0.922641, -0.136107, -0.310507,...">kind = 'const', K = 8
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 256 / 256 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.3525022496431738 (ACTUAL), 0.2431150403213424 (DESIRED)
+E        [0, 0, 1]: -0.2727734134914689 (ACTUAL), 0.16635284408806678 (DESIRED)
+E        [0, 0, 2]: 1.6779026767999008 (ACTUAL), 1.5336881284062749 (DESIRED)
+E        [0, 0, 3]: 0.3144548096152382 (ACTUAL), -0.06847223476004656 (DESIRED)
+E        [0, 0, 4]: 0.10731817726865817 (ACTUAL), 0.25523755503823997 (DESIRED)
+E       Max absolute difference among violations: 1.05085235
+E       Max relative difference among violations: 30.68118944
+E        ACTUAL: array([[[ 0.352502, -0.272773,  1.677903,  0.314455,  0.107318,
+E                 0.144688, -1.573908,  1.19307 ],
+E               [ 1.0677  ,  1.221793, -0.906587, -0.039484, -0.364688,...
+E        DESIRED: array([[[ 0.243115,  0.166353,  1.533688, -0.068472,  0.255238,
+E                 0.910663, -1.777077,  1.35597 ],
+E               [ 1.049346,  1.39086 , -0.922641, -0.136107, -0.310507,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[8-tanh]" time="0.003"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 256 / 256 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.036141586874088784 (ACTUAL), -0.14189653374294567 (DESIRED)&#10; [0, 0, 1]: 0.1588294124564619 (ACTUAL), 0.24943088010160577 (DESIRED)&#10; [0, 0, 2]: 0.3260268207817234 (ACTUAL), 0.3728827828452713 (DESIRED)&#10; [0, 0, 3]: 0.32466212416155854 (ACTUAL), 0.28495951324013385 (DESIRED)&#10; [0, 0, 4]: 0.025331862433453006 (ACTUAL), 0.11294112067342997 (DESIRED)&#10;Max absolute difference among violations: 0.40041823&#10;Max relative difference among violations: 37.86509493&#10; ACTUAL: array([[[-0.036142,  0.158829,  0.326027,  0.324662,  0.025332,&#10;          0.133935, -0.234278,  0.266208],&#10;        [ 0.078647,  0.318343, -0.304594, -0.087456, -0.196031,...&#10; DESIRED: array([[[-0.141897,  0.249431,  0.372883,  0.28496 ,  0.112941,&#10;          0.367979, -0.266442,  0.402379],&#10;        [ 0.068151,  0.36814 , -0.268145, -0.10317 , -0.169474,...">kind = 'tanh', K = 8
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 256 / 256 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.036141586874088784 (ACTUAL), -0.14189653374294567 (DESIRED)
+E        [0, 0, 1]: 0.1588294124564619 (ACTUAL), 0.24943088010160577 (DESIRED)
+E        [0, 0, 2]: 0.3260268207817234 (ACTUAL), 0.3728827828452713 (DESIRED)
+E        [0, 0, 3]: 0.32466212416155854 (ACTUAL), 0.28495951324013385 (DESIRED)
+E        [0, 0, 4]: 0.025331862433453006 (ACTUAL), 0.11294112067342997 (DESIRED)
+E       Max absolute difference among violations: 0.40041823
+E       Max relative difference among violations: 37.86509493
+E        ACTUAL: array([[[-0.036142,  0.158829,  0.326027,  0.324662,  0.025332,
+E                 0.133935, -0.234278,  0.266208],
+E               [ 0.078647,  0.318343, -0.304594, -0.087456, -0.196031,...
+E        DESIRED: array([[[-0.141897,  0.249431,  0.372883,  0.28496 ,  0.112941,
+E                 0.367979, -0.266442,  0.402379],
+E               [ 0.068151,  0.36814 , -0.268145, -0.10317 , -0.169474,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[8-quad]" time="0.003"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 256 / 256 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.14935167637859667 (ACTUAL), -0.5845467672790966 (DESIRED)&#10; [0, 0, 1]: 0.6790700858999932 (ACTUAL), 1.059147035812937 (DESIRED)&#10; [0, 0, 2]: 1.3835692051770645 (ACTUAL), 1.5950435938212164 (DESIRED)&#10; [0, 0, 3]: 1.335249357943579 (ACTUAL), 1.1758884425254972 (DESIRED)&#10; [0, 0, 4]: 0.04830757840033251 (ACTUAL), 0.4253119515896551 (DESIRED)&#10;Max absolute difference among violations: 1.64481088&#10;Max relative difference among violations: 220.69848034&#10; ACTUAL: array([[[-0.149352,  0.67907 ,  1.383569,  1.335249,  0.048308,&#10;          0.584961, -1.189074,  1.106664],&#10;        [ 0.333343,  1.339775, -1.25053 , -0.362154, -0.88262 ,...&#10; DESIRED: array([[[-5.845468e-01,  1.059147e+00,  1.595044e+00,  1.175888e+00,&#10;          4.253120e-01,  1.584404e+00, -1.311124e+00,  1.671306e+00],&#10;        [ 2.908143e-01,  1.548865e+00, -1.116081e+00, -4.238257e-01,...">kind = 'quad', K = 8
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 256 / 256 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.14935167637859667 (ACTUAL), -0.5845467672790966 (DESIRED)
+E        [0, 0, 1]: 0.6790700858999932 (ACTUAL), 1.059147035812937 (DESIRED)
+E        [0, 0, 2]: 1.3835692051770645 (ACTUAL), 1.5950435938212164 (DESIRED)
+E        [0, 0, 3]: 1.335249357943579 (ACTUAL), 1.1758884425254972 (DESIRED)
+E        [0, 0, 4]: 0.04830757840033251 (ACTUAL), 0.4253119515896551 (DESIRED)
+E       Max absolute difference among violations: 1.64481088
+E       Max relative difference among violations: 220.69848034
+E        ACTUAL: array([[[-0.149352,  0.67907 ,  1.383569,  1.335249,  0.048308,
+E                 0.584961, -1.189074,  1.106664],
+E               [ 0.333343,  1.339775, -1.25053 , -0.362154, -0.88262 ,...
+E        DESIRED: array([[[-5.845468e-01,  1.059147e+00,  1.595044e+00,  1.175888e+00,
+E                 4.253120e-01,  1.584404e+00, -1.311124e+00,  1.671306e+00],
+E               [ 2.908143e-01,  1.548865e+00, -1.116081e+00, -4.238257e-01,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[16-const]" time="0.004"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 512 / 512 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.9148392038912401 (ACTUAL), 0.8442967257886956 (DESIRED)&#10; [0, 0, 1]: 0.9708541720385655 (ACTUAL), 0.7571850504976949 (DESIRED)&#10; [0, 0, 2]: 2.669070797228083 (ACTUAL), 2.1198654259441008 (DESIRED)&#10; [0, 0, 3]: -1.200488659801929 (ACTUAL), -1.0945355231759304 (DESIRED)&#10; [0, 0, 4]: 0.5109297976592037 (ACTUAL), 0.17823265665985796 (DESIRED)&#10;Max absolute difference among violations: 1.0660766&#10;Max relative difference among violations: 446.93073271&#10; ACTUAL: array([[[ 9.148392e-01,  9.708542e-01,  2.669071e+00, -1.200489e+00,&#10;          5.109298e-01,  3.571742e-01, -1.949845e-01, -1.473437e+00,&#10;         -1.088593e-01,  8.334372e-01, -1.177320e+00, -1.968312e+00,...&#10; DESIRED: array([[[ 8.442967e-01,  7.571851e-01,  2.119865e+00, -1.094536e+00,&#10;          1.782327e-01,  3.242533e-01, -3.671978e-01, -1.188583e+00,&#10;         -1.281957e-01,  7.646178e-01, -7.471393e-01, -1.944686e+00,...">kind = 'const', K = 16
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 512 / 512 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.9148392038912401 (ACTUAL), 0.8442967257886956 (DESIRED)
+E        [0, 0, 1]: 0.9708541720385655 (ACTUAL), 0.7571850504976949 (DESIRED)
+E        [0, 0, 2]: 2.669070797228083 (ACTUAL), 2.1198654259441008 (DESIRED)
+E        [0, 0, 3]: -1.200488659801929 (ACTUAL), -1.0945355231759304 (DESIRED)
+E        [0, 0, 4]: 0.5109297976592037 (ACTUAL), 0.17823265665985796 (DESIRED)
+E       Max absolute difference among violations: 1.0660766
+E       Max relative difference among violations: 446.93073271
+E        ACTUAL: array([[[ 9.148392e-01,  9.708542e-01,  2.669071e+00, -1.200489e+00,
+E                 5.109298e-01,  3.571742e-01, -1.949845e-01, -1.473437e+00,
+E                -1.088593e-01,  8.334372e-01, -1.177320e+00, -1.968312e+00,...
+E        DESIRED: array([[[ 8.442967e-01,  7.571851e-01,  2.119865e+00, -1.094536e+00,
+E                 1.782327e-01,  3.242533e-01, -3.671978e-01, -1.188583e+00,
+E                -1.281957e-01,  7.646178e-01, -7.471393e-01, -1.944686e+00,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[16-tanh]" time="0.004"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 512 / 512 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 0.28779300247335404 (ACTUAL), 0.24446468356407627 (DESIRED)&#10; [0, 0, 1]: 0.24004975483746036 (ACTUAL), 0.2877431535878175 (DESIRED)&#10; [0, 0, 2]: 0.5700703199211338 (ACTUAL), 0.4080522053953422 (DESIRED)&#10; [0, 0, 3]: -0.44072011955157964 (ACTUAL), -0.3670455635403176 (DESIRED)&#10; [0, 0, 4]: -0.07736197375523472 (ACTUAL), -0.1360363431891594 (DESIRED)&#10;Max absolute difference among violations: 0.20621819&#10;Max relative difference among violations: 350.40061731&#10; ACTUAL: array([[[ 2.877930e-01,  2.400498e-01,  5.700703e-01, -4.407201e-01,&#10;         -7.736197e-02, -1.467114e-01,  2.826098e-02, -1.731951e-01,&#10;         -1.636794e-01,  7.808770e-02,  6.914997e-03, -5.010527e-01,...&#10; DESIRED: array([[[ 2.444647e-01,  2.877432e-01,  4.080522e-01, -3.670456e-01,&#10;         -1.360363e-01, -9.934016e-02, -1.797342e-02, -1.417531e-01,&#10;         -1.390561e-01,  6.642337e-02,  1.052499e-01, -4.664871e-01,...">kind = 'tanh', K = 16
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 512 / 512 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 0.28779300247335404 (ACTUAL), 0.24446468356407627 (DESIRED)
+E        [0, 0, 1]: 0.24004975483746036 (ACTUAL), 0.2877431535878175 (DESIRED)
+E        [0, 0, 2]: 0.5700703199211338 (ACTUAL), 0.4080522053953422 (DESIRED)
+E        [0, 0, 3]: -0.44072011955157964 (ACTUAL), -0.3670455635403176 (DESIRED)
+E        [0, 0, 4]: -0.07736197375523472 (ACTUAL), -0.1360363431891594 (DESIRED)
+E       Max absolute difference among violations: 0.20621819
+E       Max relative difference among violations: 350.40061731
+E        ACTUAL: array([[[ 2.877930e-01,  2.400498e-01,  5.700703e-01, -4.407201e-01,
+E                -7.736197e-02, -1.467114e-01,  2.826098e-02, -1.731951e-01,
+E                -1.636794e-01,  7.808770e-02,  6.914997e-03, -5.010527e-01,...
+E        DESIRED: array([[[ 2.444647e-01,  2.877432e-01,  4.080522e-01, -3.670456e-01,
+E                -1.360363e-01, -9.934016e-02, -1.797342e-02, -1.417531e-01,
+E                -1.390561e-01,  6.642337e-02,  1.052499e-01, -4.664871e-01,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_equivariance[16-quad]" time="0.004"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-10, atol=1e-12&#10;&#10;Mismatched elements: 512 / 512 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: 1.7009751052762292 (ACTUAL), 1.4434780749311011 (DESIRED)&#10; [0, 0, 1]: 1.3883199219011693 (ACTUAL), 1.669440928493614 (DESIRED)&#10; [0, 0, 2]: 3.2990641919205625 (ACTUAL), 2.3493185580561295 (DESIRED)&#10; [0, 0, 3]: -2.5829911785750688 (ACTUAL), -2.1486132722351954 (DESIRED)&#10; [0, 0, 4]: -0.4048483613279806 (ACTUAL), -0.7495197672194781 (DESIRED)&#10;Max absolute difference among violations: 1.23584753&#10;Max relative difference among violations: 57.91251659&#10; ACTUAL: array([[[ 1.700975e+00,  1.388320e+00,  3.299064e+00, -2.582991e+00,&#10;         -4.048484e-01, -8.560562e-01,  1.663529e-01, -1.046938e+00,&#10;         -9.396910e-01,  4.639816e-01,  5.186640e-02, -2.905724e+00,...&#10; DESIRED: array([[[ 1.443478,  1.669441,  2.349319, -2.148613, -0.74952 ,&#10;         -0.5826  , -0.100676, -0.875099, -0.804365,  0.394893,&#10;          0.616418, -2.687774, -0.477606,  1.892875,  1.294674,...">kind = 'quad', K = 16
+
+    @pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
+    @pytest.mark.parametrize("K", [1, 2, 4, 8, 16])
+    def test_equivariance(kind, K):
+        rng, e, U, w, psi = setup(K=K); phi = make_phi(kind, K, 0)
+        S = np.stack([orthogonal(rng, rng.choice([-1, 1])) for _ in range(8)])
+        psi2, U2 = transform(psi, U, e, S)
+&gt;       np.testing.assert_allclose(step(psi2, e, U2, w, phi), S @ step(psi, e, U, w, phi), rtol=1e-10, atol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=1e-12
+E       
+E       Mismatched elements: 512 / 512 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: 1.7009751052762292 (ACTUAL), 1.4434780749311011 (DESIRED)
+E        [0, 0, 1]: 1.3883199219011693 (ACTUAL), 1.669440928493614 (DESIRED)
+E        [0, 0, 2]: 3.2990641919205625 (ACTUAL), 2.3493185580561295 (DESIRED)
+E        [0, 0, 3]: -2.5829911785750688 (ACTUAL), -2.1486132722351954 (DESIRED)
+E        [0, 0, 4]: -0.4048483613279806 (ACTUAL), -0.7495197672194781 (DESIRED)
+E       Max absolute difference among violations: 1.23584753
+E       Max relative difference among violations: 57.91251659
+E        ACTUAL: array([[[ 1.700975e+00,  1.388320e+00,  3.299064e+00, -2.582991e+00,
+E                -4.048484e-01, -8.560562e-01,  1.663529e-01, -1.046938e+00,
+E                -9.396910e-01,  4.639816e-01,  5.186640e-02, -2.905724e+00,...
+E        DESIRED: array([[[ 1.443478,  1.669441,  2.349319, -2.148613, -0.74952 ,
+E                -0.5826  , -0.100676, -0.875099, -0.804365,  0.394893,
+E                 0.616418, -2.687774, -0.477606,  1.892875,  1.294674,...
+
+tests/test_m1.py:38: AssertionError</failure></testcase><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[ring]" time="0.001" /><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[complete]" time="0.001" /><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[random]" time="0.001" /><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[star]" time="0.001" /><testcase classname="tests.test_m1" name="test_vectorised_matches_reference[path]" time="0.001" /><testcase classname="tests.test_m1" name="test_rank_exact_arithmetic" time="0.622" /><testcase classname="tests.test_m1" name="test_inplace_depends_on_order" time="0.001" /><testcase classname="tests.test_m1" name="test_zero_state[const]" time="0.001" /><testcase classname="tests.test_m1" name="test_zero_state[tanh]" time="0.001" /><testcase classname="tests.test_m1" name="test_zero_state[quad]" time="0.001" /><testcase classname="tests.test_m1" name="test_empty_graph" time="0.000" /><testcase classname="tests.test_m1" name="test_bitwise_repeatable" time="0.001" /></testsuite></testsuites>

@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /tmp/tmp.Cvg7ZWqvMO/m1
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 32 items
+
+tests/test_m1.py::test_orthogonal[1] PASSED                              [  3%]
+tests/test_m1.py::test_orthogonal[-1] PASSED                             [  6%]
+tests/test_m1.py::test_aggregate_hand_computed PASSED                    [  9%]
+tests/test_m1.py::test_path_rejects_nonconsecutive PASSED                [ 12%]
+tests/test_m1.py::test_transport_not_forced_orthogonal PASSED            [ 15%]
+tests/test_m1.py::test_equivariance[1-const] PASSED                      [ 18%]
+tests/test_m1.py::test_equivariance[1-tanh] PASSED                       [ 21%]
+tests/test_m1.py::test_equivariance[1-quad] PASSED                       [ 25%]
+tests/test_m1.py::test_equivariance[2-const] PASSED                      [ 28%]
+tests/test_m1.py::test_equivariance[2-tanh] PASSED                       [ 31%]
+tests/test_m1.py::test_equivariance[2-quad] PASSED                       [ 34%]
+tests/test_m1.py::test_equivariance[4-const] PASSED                      [ 37%]
+tests/test_m1.py::test_equivariance[4-tanh] PASSED                       [ 40%]
+tests/test_m1.py::test_equivariance[4-quad] PASSED                       [ 43%]
+tests/test_m1.py::test_equivariance[8-const] PASSED                      [ 46%]
+tests/test_m1.py::test_equivariance[8-tanh] PASSED                       [ 50%]
+tests/test_m1.py::test_equivariance[8-quad] PASSED                       [ 53%]
+tests/test_m1.py::test_equivariance[16-const] PASSED                     [ 56%]
+tests/test_m1.py::test_equivariance[16-tanh] PASSED                      [ 59%]
+tests/test_m1.py::test_equivariance[16-quad] PASSED                      [ 62%]
+tests/test_m1.py::test_vectorised_matches_reference[ring] PASSED         [ 65%]
+tests/test_m1.py::test_vectorised_matches_reference[complete] PASSED     [ 68%]
+tests/test_m1.py::test_vectorised_matches_reference[random] PASSED       [ 71%]
+tests/test_m1.py::test_vectorised_matches_reference[star] PASSED         [ 75%]
+tests/test_m1.py::test_vectorised_matches_reference[path] PASSED         [ 78%]
+tests/test_m1.py::test_rank_exact_arithmetic PASSED                      [ 81%]
+tests/test_m1.py::test_inplace_depends_on_order PASSED                   [ 84%]
+tests/test_m1.py::test_zero_state[const] PASSED                          [ 87%]
+tests/test_m1.py::test_zero_state[tanh] PASSED                           [ 90%]
+tests/test_m1.py::test_zero_state[quad] PASSED                           [ 93%]
+tests/test_m1.py::test_empty_graph PASSED                                [ 96%]
+tests/test_m1.py::test_bitwise_repeatable PASSED                         [100%]
+
+============================== 32 passed in 0.76s ==============================

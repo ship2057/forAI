@@ -1,0 +1,12 @@
+MUT-01 transport_swapped_S valid 26 valid, 0 other, 0 errors
+MUT-02 edge_direction_reversed valid 11 valid, 21 other, 0 errors
+MUT-03 weights_ignored valid 2 valid, 4 other, 0 errors
+MUT-04 concat_order valid 14 valid, 1 other, 0 errors
+MUT-05 gram_scaled valid 15 valid, 0 other, 0 errors
+MUT-06 reference_inplace valid 7 valid, 0 other, 0 errors
+MUT-07 path_order valid 17 valid, 0 other, 0 errors
+MUT-08 path_no_consecutive_check valid 2 valid, 0 other, 0 errors
+MUT-09 collapse_checks_reference_only valid 12 valid, 0 other, 0 errors
+MUT-10 perturbed_replaced_by_reference valid 36 valid, 0 other, 0 errors
+MUT-11 zero_reported_as_collapsed valid 11 valid, 0 other, 0 errors
+valid 11 / 11 baseline_passes True

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="34" time="0.190" timestamp="2026-12-26T20:30:08.549279+08:00" hostname="vm"><testcase classname="r1.tests.test_r1" name="test_reference_is_independent" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_transform_matches_reference_for_rotations_and_reflections[1]" time="0.008" /><testcase classname="r1.tests.test_r1" name="test_transform_matches_reference_for_rotations_and_reflections[-1]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1e-06-0]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350790&gt;)">seed = 0, scale = 1e-06
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350790&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1e-06-1]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353850&gt;)">seed = 1, scale = 1e-06
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353850&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1e-06-2]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215352f60&gt;)">seed = 2, scale = 1e-06
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'gra...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1e-06, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215352f60&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1.0-0]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350a00&gt;)">seed = 0, scale = 1.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350a00&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1.0-1]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353b90&gt;)">seed = 1, scale = 1.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353b90&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1.0-2]" time="0.001"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0213b78380&gt;)">seed = 2, scale = 1.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph':... ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0213b78380&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1000000.0-0]" time="0.001"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353ac0&gt;)">seed = 0, scale = 1000000.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215353ac0&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1000000.0-1]" time="0.001"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350ba0&gt;)">seed = 1, scale = 1000000.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f0215350ba0&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_covariance_every_node_and_stage[1000000.0-2]" time="0.002"><failure message="AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)&#10; +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f02153536b0&gt;)">seed = 2, scale = 1000000.0
+
+    @pytest.mark.parametrize("seed", [0, 1, 2])
+    @pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
+    def test_covariance_every_node_and_stage(seed, scale):
+        rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
+&gt;       assert rows and all(r["passed"] for r in rows)
+E       AssertionError: assert ([{'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ......ph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, {'graph': 'path', 'N': 8, 'K': 4, 'scale': 1000000.0, ...}, ...] and False)
+E        +  where False = all(&lt;generator object test_covariance_every_node_and_stage.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f02153536b0&gt;)
+
+r1/tests/test_r1.py:31: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_metric_rejects_wrong_transport_law[swapped]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_metric_rejects_wrong_transport_law[not_transformed]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_metric_rejects_wrong_transport_law[one_sided]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_single_bad_node_is_not_hidden_in_large_graph" time="0.012" /><testcase classname="r1.tests.test_r1" name="test_snapshot_checker_rejects_inplace" time="0.003"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-13&#10;&#10;Mismatched elements: 128 / 128 (100%)&#10;First 5 mismatches are at indices:&#10; [0, 0, 0]: -0.2326298639264856 (ACTUAL), -0.36691660242431423 (DESIRED)&#10; [0, 0, 1]: -0.18366686492557854 (ACTUAL), -0.18363615719331775 (DESIRED)&#10; [0, 0, 2]: -0.3659229062515078 (ACTUAL), -0.4105547949542989 (DESIRED)&#10; [0, 0, 3]: 0.061244703440333705 (ACTUAL), 0.05335508447811143 (DESIRED)&#10; [0, 1, 0]: 0.05732759715291455 (ACTUAL), 0.04938684857786141 (DESIRED)&#10;Max absolute difference among violations: 0.35089035&#10;Max relative difference among violations: 177.46693534&#10; ACTUAL: array([[[-0.23263 , -0.183667, -0.365923,  0.061245],&#10;        [ 0.057328, -0.344721,  0.213065,  0.06226 ],&#10;        [ 0.280706, -0.064062,  0.194184, -0.073013],...&#10; DESIRED: array([[[-3.669166e-01, -1.836362e-01, -4.105548e-01,  5.335508e-02],&#10;        [ 4.938685e-02, -2.940534e-01,  1.822164e-01,  8.914648e-02],&#10;        [ 3.336732e-01, -5.106613e-02,  2.056361e-01, -7.486758e-02],...">def test_snapshot_checker_rejects_inplace():
+        """Asynchronous update must not be mistaken for snapshot semantics."""
+        _, e, U, w, psi = setup(); phi = make_phi("tanh", 4, 0)
+        oracle = np.stack(ref.stages(psi, e, U, w, phi)["update"])
+        assert not np.allclose(step_reference(psi, e, U, w, phi, in_place=True), oracle, rtol=1e-6)
+&gt;       np.testing.assert_allclose(step(psi, e, U, w, phi), oracle, rtol=1e-12, atol=1e-13)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-13
+E       
+E       Mismatched elements: 128 / 128 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0, 0]: -0.2326298639264856 (ACTUAL), -0.36691660242431423 (DESIRED)
+E        [0, 0, 1]: -0.18366686492557854 (ACTUAL), -0.18363615719331775 (DESIRED)
+E        [0, 0, 2]: -0.3659229062515078 (ACTUAL), -0.4105547949542989 (DESIRED)
+E        [0, 0, 3]: 0.061244703440333705 (ACTUAL), 0.05335508447811143 (DESIRED)
+E        [0, 1, 0]: 0.05732759715291455 (ACTUAL), 0.04938684857786141 (DESIRED)
+E       Max absolute difference among violations: 0.35089035
+E       Max relative difference among violations: 177.46693534
+E        ACTUAL: array([[[-0.23263 , -0.183667, -0.365923,  0.061245],
+E               [ 0.057328, -0.344721,  0.213065,  0.06226 ],
+E               [ 0.280706, -0.064062,  0.194184, -0.073013],...
+E        DESIRED: array([[[-3.669166e-01, -1.836362e-01, -4.105548e-01,  5.335508e-02],
+E               [ 4.938685e-02, -2.940534e-01,  1.822164e-01,  8.914648e-02],
+E               [ 3.336732e-01, -5.106613e-02,  2.056361e-01, -7.486758e-02],...
+
+r1/tests/test_r1.py:52: AssertionError</failure></testcase><testcase classname="r1.tests.test_r1" name="test_chain_order_dependence" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_residual_zero_and_rank_zero" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_residual_detects_outside_span_at_any_scale[1e-200]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_residual_detects_outside_span_at_any_scale[1e-20]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_residual_detects_outside_span_at_any_scale[1.0]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_residual_detects_outside_span_at_any_scale[1e+100]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_near_degenerate_needs_tail_term" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_exact_rank_known_values" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_trajectory_distance_boundaries" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_float32_phi_matches_float64_definition[const]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_float32_phi_matches_float64_definition[tanh]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_float32_phi_matches_float64_definition[quad]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_zero_is_absorbing[hypercube]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_zero_is_absorbing[empty]" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_zero_is_absorbing[complete]" time="0.001" /><testcase classname="r1.tests.test_r1" name="test_zero_absorption_requires_finite_phi_at_zero" time="0.000" /><testcase classname="r1.tests.test_r1" name="test_trajectory_distance_does_not_overflow_or_underflow" time="0.000" /></testsuite></testsuites>

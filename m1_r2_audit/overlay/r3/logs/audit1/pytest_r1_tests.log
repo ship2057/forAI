@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/m1
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 34 items
+
+r1/tests/test_r1.py::test_reference_is_independent PASSED                [  2%]
+r1/tests/test_r1.py::test_transform_matches_reference_for_rotations_and_reflections[1] PASSED [  5%]
+r1/tests/test_r1.py::test_transform_matches_reference_for_rotations_and_reflections[-1] PASSED [  8%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1e-06-0] PASSED [ 11%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1e-06-1] PASSED [ 14%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1e-06-2] PASSED [ 17%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1.0-0] PASSED  [ 20%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1.0-1] PASSED  [ 23%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1.0-2] PASSED  [ 26%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1000000.0-0] PASSED [ 29%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1000000.0-1] PASSED [ 32%]
+r1/tests/test_r1.py::test_covariance_every_node_and_stage[1000000.0-2] PASSED [ 35%]
+r1/tests/test_r1.py::test_metric_rejects_wrong_transport_law[swapped] PASSED [ 38%]
+r1/tests/test_r1.py::test_metric_rejects_wrong_transport_law[not_transformed] PASSED [ 41%]
+r1/tests/test_r1.py::test_metric_rejects_wrong_transport_law[one_sided] PASSED [ 44%]
+r1/tests/test_r1.py::test_single_bad_node_is_not_hidden_in_large_graph PASSED [ 47%]
+r1/tests/test_r1.py::test_snapshot_checker_rejects_inplace PASSED        [ 50%]
+r1/tests/test_r1.py::test_chain_order_dependence PASSED                  [ 52%]
+r1/tests/test_r1.py::test_residual_zero_and_rank_zero PASSED             [ 55%]
+r1/tests/test_r1.py::test_residual_detects_outside_span_at_any_scale[1e-200] PASSED [ 58%]
+r1/tests/test_r1.py::test_residual_detects_outside_span_at_any_scale[1e-20] PASSED [ 61%]
+r1/tests/test_r1.py::test_residual_detects_outside_span_at_any_scale[1.0] PASSED [ 64%]
+r1/tests/test_r1.py::test_residual_detects_outside_span_at_any_scale[1e+100] PASSED [ 67%]
+r1/tests/test_r1.py::test_near_degenerate_needs_tail_term PASSED         [ 70%]
+r1/tests/test_r1.py::test_exact_rank_known_values PASSED                 [ 73%]
+r1/tests/test_r1.py::test_trajectory_distance_boundaries PASSED          [ 76%]
+r1/tests/test_r1.py::test_float32_phi_matches_float64_definition[const] PASSED [ 79%]
+r1/tests/test_r1.py::test_float32_phi_matches_float64_definition[tanh] PASSED [ 82%]
+r1/tests/test_r1.py::test_float32_phi_matches_float64_definition[quad] PASSED [ 85%]
+r1/tests/test_r1.py::test_zero_is_absorbing[hypercube] PASSED            [ 88%]
+r1/tests/test_r1.py::test_zero_is_absorbing[empty] PASSED                [ 91%]
+r1/tests/test_r1.py::test_zero_is_absorbing[complete] PASSED             [ 94%]
+r1/tests/test_r1.py::test_zero_absorption_requires_finite_phi_at_zero PASSED [ 97%]
+r1/tests/test_r1.py::test_trajectory_distance_does_not_overflow_or_underflow PASSED [100%]
+
+============================== 34 passed in 0.15s ==============================
