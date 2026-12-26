@@ -1,0 +1,427 @@
+diff --git a/r1/src/metrics.py b/r1/src/metrics.py
+index 7b94a13..6e166c0 100644
+--- a/r1/src/metrics.py
++++ b/r1/src/metrics.py
+@@ -28,7 +28,7 @@ def column_space_residual(X, Y, rcond=None):
+             "estimated_rank_X": rank, "dropped_tail_norm": float(np.linalg.norm(s[rank:]))}
+ 
+ def residual_bound(X, P, info, coeff=64):
+-    """||(I-QQ^T) X P|| <= ||tail(X)|| ||P||_2, plus a roundoff allowance."""
++    """Tail term ||tail(X)||*||P||_2 (exact-arithmetic bound) plus an EMPIRICAL roundoff budget (not a proven bound)."""
+     return (info["dropped_tail_norm"] + coeff * EPS * float(np.linalg.norm(X))) * float(np.linalg.norm(P, 2))
+ 
+ def frac(A):
+diff --git a/r1/src/run_r1.py b/r1/src/run_r1.py
+index d2aeb3c..215b6bd 100644
+--- a/r1/src/run_r1.py
++++ b/r1/src/run_r1.py
+@@ -124,18 +124,33 @@ def exp_rank(res):
+                 float_Y_exact_rank_exceeds_X=sum(r["exact_rank_float_Y"] > r["exact_rank_X"] for r in rows),
+                 max_relative_residual=max(r["residual_relative"] for r in rows), original_three_cases=old)
+ 
+-def run_pair(psi, psit, e, U, w, phi, T, c):
+-    a, b, status = [psi], [psit], "finite"
+-    for _ in range(T):
+-        na, nb = step(a[-1], e, U, w, phi), step(b[-1], e, U, w, phi)
+-        if not (np.isfinite(na).all() and np.isfinite(nb).all()):
+-            status = "nan" if (np.isnan(na).any() or np.isnan(nb).any()) else "inf"
+-            a.append(na); b.append(nb); break
+-        a.append(na); b.append(nb)
+-        m = max(np.abs(na).max(), np.abs(nb).max())
+-        if m > c["diverge"]: status = "diverged"; break
+-        if np.abs(na).max() < c["collapse"]: status = "zero" if not na.any() else "collapsed"; break
+-    return a, b, status
++def classify(x, c):
++    """Stop reason of one state, or None if it keeps evolving."""
++    if np.isnan(x).any(): return "nan"
++    if np.isinf(x).any(): return "inf"
++    m = np.abs(x).max()
++    if m > c["diverge"]: return "diverged"
++    if m == 0: return "zero"
++    if m < c["collapse"]: return "collapsed"
++    return None
++
++def run_pair(psi, psit, e, U, w, phi, T, c, advance=None):
++    """Evolve two trajectories, each with its OWN stop rule (M1-R2; R1 tested collapse on the reference only)."""
++    advance = advance or (lambda x: step(x, e, U, w, phi))
++    out = []
++    for x0 in (psi, psit):
++        traj, status, t = [x0], classify(x0, c), 0
++        while status is None and t < T:
++            t += 1
++            traj.append(advance(traj[-1])); status = classify(traj[-1], c)
++        out.append(dict(states=traj, status=status or "finite", stop_step=t))
++    return out
++
++def common(pair):
++    """Legacy R1 table layout: common prefix plus one pair label."""
++    r, p = pair; n = min(len(r["states"]), len(p["states"]))
++    label = r["status"] if r["status"] == p["status"] else f"{r['status']}/{p['status']}"
++    return r["states"][:n], p["states"][:n], label
+ 
+ def exp_perturbation(res):
+     c = CFG["perturbation"]; N = c["N"]; e = graph(c["graph"], N); w = weights(e, N)
+@@ -159,13 +174,13 @@ def exp_perturbation(res):
+                             for level in c["levels"]:
+                                 psit = psi + level * np.linalg.norm(psi) * d
+                                 meta = dict(phi=kind, K=K, scale=scale, U_norm=un, seed=seed, level=level)
+-                                a, b, status = run_pair(psi, psit, e, U, w, phi, c["T"], c)
++                                a, b, status = common(run_pair(psi, psit, e, U, w, phi, c["T"], c))
+                                 emit(rows, meta, a, b, 1)
+                                 amp = [x["amplification"] for x in trajectory_distance(a, b) if x["finite"]]
+                                 rel = [x["distance"] / x["reference_norm"] for x in trajectory_distance(a, b) if x["finite"] and x["reference_norm"] > 0]
+                                 rec = dict(**meta, max_relative_gain=max(rel) / rel[0], status=status, steps=len(a) - 1, max_amplification=max(amp), final_amplification=amp[-1], long_status="")
+                                 if status == "finite" and max(amp) > c["long_rule_amplification"]:
+-                                    a, b, rec["long_status"] = run_pair(psi, psit, e, U, w, phi, c["T_long"], c)
++                                    a, b, rec["long_status"] = common(run_pair(psi, psit, e, U, w, phi, c["T_long"], c))
+                                     emit(long_rows, meta, a, b, c["long_record_every"])
+                                 runs.append(rec)
+     writer(res / "perturbation.csv", rows); writer(res / "perturbation_runs.csv", runs)
+diff --git a/r2/configs/r2.json b/r2/configs/r2.json
+new file mode 100644
+index 0000000..d1bfd08
+--- /dev/null
++++ b/r2/configs/r2.json
+@@ -0,0 +1,18 @@
++{
++ "preregistered": "Committed before the first R2 experiment run. Grid, seeds and thresholds are identical to r1.json.",
++ "perturbation_source": "r1/configs/r1.json:perturbation",
++ "stop_rule": "each trajectory classified independently; precedence nan > inf > diverged(max|x|>1e100) > zero > collapsed(max|x|<1e-100) > finite(reached horizon)",
++ "population": "all preregistered grid samples (360 pairs; 120 distinct reference trajectories), horizon T_long=2000",
++ "conditional_extension": "R1 rule unchanged: both trajectories finite at T=200 and max amplification > 1e3",
++ "acceptance": {
++   "every_sample_has_two_classifications": true,
++   "path_tests_pass": true,
++   "unmutated_baseline_passes_all_detectors": true,
++   "every_mutant_detected_by_a_test_failure": true,
++   "exact_rank_violations": 0,
++   "empirical_budget_exceedances": 0,
++   "historical_files_unchanged": true
++ },
++ "rank_budget_coeff": 64,
++ "rank_budget_status": "empirical floating-point budget, NOT a proven error bound"
++}
+diff --git a/r2/run_all.sh b/r2/run_all.sh
+new file mode 100644
+index 0000000..53e3af5
+--- /dev/null
++++ b/r2/run_all.sh
+@@ -0,0 +1,18 @@
++#!/bin/sh
++# usage: sh r2/run_all.sh NAME   (refuses to overwrite an existing result directory)
++cd "$(dirname "$0")/.." || exit 2
++out=${1:?give a new run name}
++[ ! -e "r2/$out" ] || { echo "r2/$out exists, refusing to overwrite"; exit 2; }
++export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
++st=$(mktemp); git status --porcelain=v1 --untracked-files=all > "$st"; start=$(date -u +%FT%TZ)
++mkdir -p "r2/$out"; L=r2/logs/$out; mkdir -p "$L"
++python3 -m pytest -v tests -p no:cacheprovider > "$L/pytest_m1.log" 2>&1; a=$?
++python3 -m pytest -v r1/tests -p no:cacheprovider > "$L/pytest_r1.log" 2>&1; b=$?
++python3 -m pytest -v r2/tests -p no:cacheprovider > "$L/pytest_r2.log" 2>&1; c=$?
++python3 r2/src/run_r2.py "r2/$out" > "$L/experiments.log" 2>&1; d=$?
++python3 r2/src/mutation.py "r2/$out" > "$L/mutation.log" 2>&1; e=$?
++sha256sum -c r2/manifests/historical_sha256.txt --quiet > "$L/historical.log" 2>&1; f=$?
++python3 r2/src/manifest.py write "$out" "$start" "$(date -u +%FT%TZ)" "$st" $a $b $c $d $e $f || exit 2
++rm -f "$st"
++echo "exit codes: m1=$a r1=$b r2=$c experiments=$d mutation=$e historical=$f"
++[ $((a|b|c|d|e|f)) -eq 0 ]
+diff --git a/r2/src/manifest.py b/r2/src/manifest.py
+new file mode 100644
+index 0000000..66aaea7
+--- /dev/null
++++ b/r2/src/manifest.py
+@@ -0,0 +1,27 @@
++"""write <out> <start> <end> <status_start_file> <codes...>  |  verify <manifest>"""
++import hashlib, json, pathlib, platform, subprocess, sys
++import numpy, pytest
++M1 = pathlib.Path(__file__).resolve().parents[2]
++git = lambda *a: subprocess.check_output(["git", "-C", str(M1), *a], text=True).rstrip("\n")
++
++def tree():
++    out = {}
++    for p in sorted(M1.rglob("*")):
++        rel = p.relative_to(M1).as_posix()
++        if not p.is_file() or rel.startswith(".git/") or "__pycache__" in rel or (rel.startswith("r2/manifests/manifest_") ): continue
++        out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
++    return out
++
++if sys.argv[1] == "verify":
++    man = json.loads(pathlib.Path(sys.argv[2]).read_text()); now = tree()
++    bad = [k for k, v in man["sha256"].items() if now.get(k) != v]
++    print(f"{len(man['sha256'])} files listed, {len(bad)} missing or changed", bad[:10]); sys.exit(bool(bad))
++_, _, out, start, end, status_file, *codes = sys.argv
++sha = tree()
++man = dict(git_commit=git("rev-parse", "HEAD"), git_branch=git("branch", "--show-current"),
++           git_status_at_start=pathlib.Path(status_file).read_text().splitlines(),
++           git_status_at_end=git("status", "--porcelain=v1", "--untracked-files=all").splitlines(),
++           start_utc=start, end_utc=end, exit_codes=dict(zip(["m1_tests", "r1_tests", "r2_tests", "experiments", "mutation", "historical_hashes"], map(int, codes))),
++           python=sys.version, numpy=numpy.__version__, pytest=pytest.__version__, os=platform.platform(), machine=platform.machine(),
++           excluded="'.git/', '__pycache__', and r2/manifests/manifest_*.json (a manifest cannot hash itself)", files=len(sha), sha256=sha)
++(M1 / f"r2/manifests/manifest_{out}.json").write_text(json.dumps(man, indent=1))
+diff --git a/r2/src/mutation.py b/r2/src/mutation.py
+new file mode 100644
+index 0000000..9692b41
+--- /dev/null
++++ b/r2/src/mutation.py
+@@ -0,0 +1,45 @@
++"""Inject one bug at a time into a copy; detected = some pytest detector reports a TEST FAILURE (exit 1)."""
++import json, os, pathlib, re, shutil, subprocess, sys, tempfile
++M1 = pathlib.Path(__file__).resolve().parents[2]
++CORE, RUN = "src/h0core.py", "r1/src/run_r1.py"
++MUTANTS = {
++ "transport_swapped_S": (CORE, 'S[edges[:, 0]] @ U @ np.swapaxes(S[edges[:, 1]], -1, -2)', 'S[edges[:, 1]] @ U @ np.swapaxes(S[edges[:, 0]], -1, -2)'),
++ "edge_direction_reversed": (CORE, 'msg = w[idx, None, None] * (U[idx] @ psi[edges[idx, 1]])\n    np.add.at(L, edges[idx, 0], msg)', 'msg = w[idx, None, None] * (U[idx] @ psi[edges[idx, 0]])\n    np.add.at(L, edges[idx, 1], msg)'),
++ "weights_ignored": (CORE, 'msg = w[idx, None, None] * (', 'msg = 1.0 * ('),
++ "concat_order": (CORE, 'return np.concatenate([psi, L], axis=-1)', 'return np.concatenate([L, psi], axis=-1)'),
++ "gram_scaled": (CORE, 'return np.swapaxes(X, -1, -2) @ X', 'return 0.5 * np.swapaxes(X, -1, -2) @ X'),
++ "reference_inplace": (CORE, 'src = out if in_place else psi', 'src = out'),
++ "path_order": (CORE, 'P = U @ P', 'P = P @ U'),
++ "path_no_consecutive_check": (CORE, 'raise ValueError("path edges are not consecutive")', 'pass'),
++ "collapse_checks_reference_only": (RUN, 'traj.append(advance(traj[-1])); status = classify(traj[-1], c)', 'traj.append(advance(traj[-1])); status = classify(traj[-1], c)\n            if x0 is psit and status in ("zero", "collapsed"): status = None'),
++ "perturbed_replaced_by_reference": (RUN, 'for x0 in (psi, psit):', 'for x0 in (psi, psi):'),
++ "zero_reported_as_collapsed": (RUN, 'if m == 0: return "zero"', 'if m == 0: return "collapsed"'),
++}
++DETECTORS = {"m1_tests": "tests", "r1_tests": "r1/tests", "r2_path": "r2/tests/test_path.py", "r2_classification": "r2/tests/test_classification.py"}
++
++def run(mutant):
++    d = pathlib.Path(tempfile.mkdtemp()) / "m1"
++    shutil.copytree(M1, d, ignore=shutil.ignore_patterns(".git", "results*", "logs", "__pycache__"))
++    injected = None
++    if mutant:
++        rel, old, new = MUTANTS[mutant]; f = d / rel; s = f.read_text(); injected = s.count(old) == 1
++        if injected: f.write_text(s.replace(old, new))
++    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1"); det = {}
++    for name, target in DETECTORS.items():
++        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-rf", target, "-p", "no:cacheprovider"], cwd=d, env=env, capture_output=True, text=True)
++        det[name] = dict(exit_code=p.returncode, failed_tests=re.findall(r"^FAILED (\S+)", p.stdout, re.M)[:5], tail=p.stdout.strip().splitlines()[-1])
++    shutil.rmtree(d.parent)
++    return injected, det
++
++if __name__ == "__main__":
++    res = pathlib.Path(sys.argv[1]).resolve()
++    _, base = run(None); out = {"baseline": base, "mutants": {}}
++    for m in MUTANTS:
++        injected, det = run(m)
++        out["mutants"][m] = dict(injected=injected, detectors=det, detected=bool(injected) and any(v["exit_code"] == 1 for v in det.values()))
++        print(m, "injected", injected, "detected", out["mutants"][m]["detected"], {k: v["exit_code"] for k, v in det.items()})
++    out["baseline_passes"] = all(v["exit_code"] == 0 for v in base.values())
++    out["all_detected"] = all(v["detected"] for v in out["mutants"].values())
++    (res / "mutation.json").write_text(json.dumps(out, indent=1))
++    print("baseline_passes", out["baseline_passes"], "all_detected", out["all_detected"])
++    sys.exit(0 if out["baseline_passes"] and out["all_detected"] else 1)
+diff --git a/r2/src/run_r2.py b/r2/src/run_r2.py
+new file mode 100644
+index 0000000..b54ebe4
+--- /dev/null
++++ b/r2/src/run_r2.py
+@@ -0,0 +1,120 @@
++import csv, gzip, hashlib, io, json, pathlib, sys, tempfile, time
++import numpy as np
++M1 = pathlib.Path(__file__).resolve().parents[2]; sys.path[:0] = [str(M1 / "src"), str(M1 / "r1/src")]
++from h0core import step
++from support import make_phi, graph, transports, weights
++from metrics import trajectory_distance, safe_norm, EPS
++import run_r1
++C = run_r1.CFG["perturbation"]
++R2CFG = json.loads((M1 / "r2/configs/r2.json").read_text())
++STATES = ["finite", "diverged", "collapsed", "zero", "nan", "inf"]
++
++def samples():
++    N = C["N"]; e = graph(C["graph"], N)
++    for kind in C["phi"]:
++        for K in C["K"]:
++            for scale in C["scales"]:
++                for un in C["U_norm"]:
++                    for seed in C["seeds"]:
++                        rng = np.random.default_rng([seed, K, 4004])        # same generator as R1
++                        U = transports(rng, len(e), un); psi = scale * rng.standard_normal((N, 4, K))
++                        d = rng.standard_normal(psi.shape); d /= np.linalg.norm(d)
++                        for level in C["levels"]:
++                            yield dict(phi=kind, K=K, scale=scale, U_norm=un, seed=seed, level=level), e, U, psi, psi + level * np.linalg.norm(psi) * d, make_phi(kind, K, seed)
++
++def stats(meta, pair, records):
++    out = dict(meta)
++    for tag, t in zip(("ref", "pert"), pair):
++        norms = [safe_norm(x) for x in t["states"]]; fin = [v for v in norms if np.isfinite(v)]
++        out.update({f"{tag}_status": t["status"], f"{tag}_stop_step": t["stop_step"], f"{tag}_initial_norm": norms[0],
++                    f"{tag}_min_norm": min(fin), f"{tag}_max_norm": max(fin), f"{tag}_final_norm": norms[-1]})
++    good = [r for r in records if r["finite"]]
++    rel = [r["distance"] / r["reference_norm"] for r in good if r["reference_norm"] > 0]
++    out.update(common_steps=len(records) - 1, D0=records[0]["distance"], max_distance=max(r["distance"] for r in good),
++               final_common_distance=good[-1]["distance"], max_amplification=max(r["amplification"] for r in good),
++               max_relative_gain=max(rel) / rel[0])
++    return out
++
++def evolve(meta, e, U, psi, psit, phi, T):
++    pair = run_r1.run_pair(psi, psit, e, U, weights(e, C["N"]), phi, T, C)
++    n = min(len(t["states"]) for t in pair)
++    return pair, trajectory_distance(pair[0]["states"][:n], pair[1]["states"][:n])
++
++def table(rows, tag):
++    return {s: sum(r[f"{tag}_status"] == s for r in rows) for s in STATES}
++
++def perturbation(res):
++    short, pop, cond, init = [], [], [], {}
++    buf = io.StringIO(); steps = None
++    with np.errstate(all="ignore"):
++        for idx, (meta, e, U, psi, psit, phi) in enumerate(samples()):
++            meta = dict(sample=idx, **meta)
++            init[f"s{idx}_ref"], init[f"s{idx}_pert"] = psi, psit
++            init[f"s{idx}_U_sha256"] = np.array(hashlib.sha256(U.tobytes()).hexdigest())
++            p2, r2 = evolve(meta, e, U, psi, psit, phi, C["T"]); s = stats(meta, p2, r2); short.append(s)
++            pl, rl = evolve(meta, e, U, psi, psit, phi, C["T_long"]); s_long = stats(meta, pl, rl); pop.append(s_long)
++            selected = s["ref_status"] == "finite" and s["pert_status"] == "finite" and s["max_amplification"] > C["long_rule_amplification"]
++            if selected: cond.append(s_long)
++            a, b = pl[0]["states"], pl[1]["states"]                      # full per-step statistics, both trajectories
++            for t in range(max(len(a), len(b))):
++                row = dict(sample=idx, step=t, ref_norm=safe_norm(a[t]) if t < len(a) else None,
++                           pert_norm=safe_norm(b[t]) if t < len(b) else None,
++                           distance=rl[t]["distance"] if t < len(rl) else None)
++                if steps is None:
++                    steps = csv.DictWriter(buf, fieldnames=list(row)); steps.writeheader()
++                steps.writerow(row)
++    run_r1.writer(res / "short_T200.csv", short); run_r1.writer(res / "population_T2000.csv", pop)
++    run_r1.writer(res / "conditional_extension_T2000.csv", cond)
++    np.savez_compressed(res / "initial_conditions.npz", **init)
++    with open(res / "population_steps.csv.gz", "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0, filename="") as g:
++        g.write(buf.getvalue().encode())
++    refs = [r for r in pop if r["level"] == C["levels"][0]]          # reference does not depend on level
++    refs_short = [r for r in short if r["level"] == C["levels"][0]]
++    old = list(csv.DictReader(open(M1 / "r1/results_v3/perturbation_runs.csv")))
++    changed = []
++    for o, n in zip(old, short):
++        assert (o["phi"], int(o["seed"]), float(o["level"])) == (n["phi"], n["seed"], n["level"])
++        new = n["ref_status"] if n["ref_status"] == n["pert_status"] else f"{n['ref_status']}/{n['pert_status']}"
++        if o["status"] != new: changed.append(dict(sample=n["sample"], r1=o["status"], r2=new))
++    by = {}
++    for k in C["phi"]:
++        f = lambda rows: [r for r in rows if r["phi"] == k]
++        by[k] = dict(population_reference_T200=table(f(refs_short), "ref"), population_reference_T2000=table(f(refs), "ref"),
++                     population_perturbed_T2000=table(f(pop), "pert"),
++                     pairs_T2000_status_mismatch=sum(r["ref_status"] != r["pert_status"] for r in f(pop)),
++                     conditional_extension=dict(selected=len(f(cond)), reference=table(f(cond), "ref"), perturbed=table(f(cond), "pert")))
++    classified = sum(r["ref_status"] in STATES and r["pert_status"] in STATES for r in pop)
++    return dict(pairs=len(pop), distinct_references=len(refs), classified=classified, by_phi=by, r1_labels_changed_at_T200=changed,
++                passed=len(pop) == 360 and classified == 360)
++
++def rank(res):
++    captured = []; original = run_r1.residual_bound
++    def spy(X, P, info, coeff=64):
++        captured.append((np.linalg.norm(X), np.linalg.norm(P, 2), info["dropped_tail_norm"])); return original(X, P, info, coeff)
++    run_r1.residual_bound = spy
++    with tempfile.TemporaryDirectory() as d:
++        run_r1.exp_rank(pathlib.Path(d)); rows = list(csv.DictReader(open(pathlib.Path(d) / "rank_residual.csv")))
++    run_r1.residual_bound = original
++    out = []
++    for r, (nx, np2, tail) in zip(rows, captured, strict=True):
++        tail_term = tail * np2; budget = R2CFG["rank_budget_coeff"] * EPS * nx * np2; res_abs = float(r["residual_absolute"])
++        out.append(dict({k: r[k] for k in ["set", "case", "eps", "K", "phi", "seed", "scale"]},
++                        exact_rank_X=int(r["exact_rank_X"]), exact_rank_exact_XP=int(r["exact_rank_exact_XP"]),
++                        numerical_rank_X=int(r["numerical_rank_X"]), numerical_threshold_X=r["numerical_threshold_X"],
++                        truncated_svd_tail_term=tail_term, empirical_roundoff_budget=budget, column_space_residual=res_abs,
++                        exceeds_tail_term_alone=res_abs > tail_term, exceeds_tail_plus_budget=res_abs > tail_term + budget,
++                        residual_informative=int(r["numerical_rank_X"]) < 4))
++    run_r1.writer(res / "rank_report.csv", out)
++    s = dict(rows=len(out), exact_rank_violations=sum(r["exact_rank_exact_XP"] > r["exact_rank_X"] for r in out),
++             above_tail_term_alone=sum(r["exceeds_tail_term_alone"] for r in out),
++             empirical_budget_exceedances=sum(r["exceeds_tail_plus_budget"] for r in out),
++             informative_rows=sum(r["residual_informative"] for r in out))
++    s["passed"] = s["exact_rank_violations"] == 0 and s["empirical_budget_exceedances"] == 0
++    return s
++
++if __name__ == "__main__":
++    res = pathlib.Path(sys.argv[1]).resolve(); summary = {}
++    for name, f in [("perturbation", perturbation), ("rank", rank)]:
++        t = time.time(); summary[name] = f(res); print(name, f"{time.time() - t:.1f}s", flush=True)
++    (res / "summary.json").write_text(json.dumps(summary, indent=1, default=lambda o: o.item()))
++    sys.exit(0 if all(v["passed"] for v in summary.values()) else 1)
+diff --git a/r2/tests/test_classification.py b/r2/tests/test_classification.py
+new file mode 100644
+index 0000000..da5366d
+--- /dev/null
++++ b/r2/tests/test_classification.py
+@@ -0,0 +1,35 @@
++"""Claim: each trajectory of a perturbation pair is classified and stopped independently."""
++import itertools, pathlib, sys
++import numpy as np, pytest
++M1 = pathlib.Path(__file__).resolve().parents[2]; sys.path[:0] = [str(M1 / "src"), str(M1 / "r1/src")]
++from run_r1 import run_pair, classify
++
++C = {"diverge": 1e100, "collapse": 1e-100}
++STATES = ["finite", "diverged", "collapsed", "zero", "nan", "inf"]
++VALUE = {"finite": 1.0, "diverged": 1e200, "collapsed": 1e-200, "zero": 0.0, "nan": np.nan, "inf": np.inf}
++
++def scripted(plan):
++    """Each trajectory carries its id in element 1; element 0 takes the planned value at the planned step."""
++    seen = {0: 0, 1: 0}
++    def advance(x):
++        i = int(x[1]); seen[i] += 1; kind, at = plan[i]
++        return np.array([VALUE[kind], i if kind == "finite" or seen[i] < at else 0.0]) if seen[i] >= at and kind != "zero" \
++            else (np.zeros(2) if seen[i] >= at else np.array([1.0, i]))
++    return advance
++
++@pytest.mark.parametrize("ref,pert", list(itertools.product(STATES, STATES)))
++def test_every_status_combination(ref, pert):
++    plan = [(ref, 2), (pert, 4)]
++    r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 6, C, advance=scripted(plan))
++    for res, (kind, at) in zip((r, p), plan):
++        assert res["status"] == kind
++        assert res["stop_step"] == (6 if kind == "finite" else at)
++        assert len(res["states"]) == res["stop_step"] + 1
++
++def test_perturbed_keeps_evolving_after_reference_collapses():
++    r, p = run_pair(np.array([1.0, 0]), np.array([1.0, 1]), None, None, None, None, 9, C, advance=scripted([("collapsed", 1), ("finite", 99)]))
++    assert (r["status"], r["stop_step"], p["status"], p["stop_step"]) == ("collapsed", 1, "finite", 9)
++
++def test_threshold_edges():
++    assert classify(np.array([1e100]), C) is None and classify(np.array([1e-100]), C) is None
++    assert classify(np.array([np.nan, np.inf]), C) == "nan"
+diff --git a/r2/tests/test_path.py b/r2/tests/test_path.py
+new file mode 100644
+index 0000000..5915adc
+--- /dev/null
++++ b/r2/tests/test_path.py
+@@ -0,0 +1,43 @@
++"""Claim (spec 26 M1-B): P = U_k ... U_1, order matters, and P' = S_end P S_start^T."""
++import pathlib, sys
++import numpy as np, pytest
++M1 = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(M1 / "src"))
++from h0core import path_transport, orthogonal
++
++U1 = np.array([[1., 1, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
++U2 = U1.T.copy()
++U3 = np.array([[1., 0, 0, 0], [0, 1, 2, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
++
++def test_order_and_noncommutation():
++    assert not np.array_equal(U2 @ U1, U1 @ U2)
++    P = path_transport([(0, 1), (1, 2)], [U1, U2])
++    assert np.array_equal(P, U2 @ U1) and not np.array_equal(P, U1 @ U2)
++
++def test_concatenation():
++    whole = path_transport([(0, 1), (1, 2), (2, 3)], [U1, U2, U3])
++    head, tail = path_transport([(0, 1)], [U1]), path_transport([(1, 2), (2, 3)], [U2, U3])
++    assert np.array_equal(whole, tail @ head) and np.array_equal(whole, U3 @ U2 @ U1)
++    assert not np.array_equal(whole, head @ tail)
++
++def test_reversed_matrix_order_differs():
++    a = path_transport([(0, 1), (1, 2)], [U1, U2]); b = path_transport([(0, 1), (1, 2)], [U2, U1])
++    assert not np.array_equal(a, b)
++
++def test_reverse_path_inverts_only_for_orthogonal_transport():
++    rng = np.random.default_rng(0); Q = [orthogonal(rng, 1), orthogonal(rng, -1)]
++    fwd = path_transport([(0, 1), (1, 2)], Q); back = path_transport([(2, 1), (1, 0)], [Q[1].T, Q[0].T])
++    np.testing.assert_allclose(back @ fwd, np.eye(4), atol=1e-14)
++    gen = path_transport([(0, 1), (1, 2)], [U1, U2])     # general U: transpose is not an inverse
++    assert not np.allclose(path_transport([(2, 1), (1, 0)], [U2.T, U1.T]) @ gen, np.eye(4))
++
++@pytest.mark.parametrize("seed", range(5))
++@pytest.mark.parametrize("dets", [(1, 1, 1, 1), (-1, -1, -1, -1), (1, -1, 1, -1)])
++def test_local_basis_covariance(seed, dets):
++    rng = np.random.default_rng(seed); Us = [U1, U2, U3]; edges = [(0, 1), (1, 2), (2, 3)]
++    S = [orthogonal(rng, d) for d in dets]
++    P2 = path_transport(edges, [S[i + 1] @ Us[i] @ S[i].T for i in range(3)])
++    np.testing.assert_allclose(P2, S[3] @ path_transport(edges, Us) @ S[0].T, atol=1e-12)
++
++def test_nonconsecutive_rejected():
++    with pytest.raises(ValueError):
++        path_transport([(0, 1), (2, 3)], [U1, U2])
