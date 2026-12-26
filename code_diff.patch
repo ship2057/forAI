@@ -1,0 +1,578 @@
+diff --git a/r1/configs/r1.json b/r1/configs/r1.json
+new file mode 100644
+index 0000000..4f1f22b
+--- /dev/null
++++ b/r1/configs/r1.json
+@@ -0,0 +1,17 @@
++{
++ "preregistered": "Committed before the first R1 experiment run.",
++ "tolerance": {"abs_coeff": 1e-12, "rel_coeff": 1e-10, "eps": 1e-15},
++ "s_ref_rule": "from inputs only: state scale s for transport/aggregate/concat/update, s^2 for gram",
++ "covariance": {"N": 8, "K": [1,2,4,8,16], "scales": [1e-6,1e-3,1.0,1e3,1e6], "phi": ["const","tanh","quad"],
++                "seeds": [0,1,2], "det": [1,-1,0], "graphs": ["hypercube","path","star"], "U_norm": 1.5,
++                "large_N": [256,1024]},
++ "synchronization": {"seeds": [0,1,2,3,4], "phi": ["const","tanh","quad"], "graphs": ["chain","ring","hypercube","complete","random","empty"],
++                     "N": {"chain": 4, "default": 8}, "K": 4, "ref_rtol": 1e-12, "chain_forward_min": 1e-6},
++ "rank": {"rtols": [1e-6,1e-8,1e-10,1e-12], "roundoff_coeff": 64, "seeds": [0,1,2], "K": [1,2,4,8,16],
++          "eps": [1e-4,1e-8,1e-12,1e-15], "scales": [1e-20,1.0,1e10]},
++ "perturbation": {"N": 16, "graph": "hypercube", "levels": [1e-8,1e-6,1e-4], "seeds": [0,1,2,3,4], "phi": ["const","tanh","quad"],
++                  "K": [1,4], "scales": [1e-3,1.0], "U_norm": [1.0,10.0], "T": 200, "T_long": 2000, "long_rule_amplification": 1e3,
++                  "long_record_every": 10, "diverge": 1e100, "collapse": 1e-100},
++ "precision": {"dtypes_run": ["float64","float32"], "not_run": ["float16","bfloat16"], "K": 4, "T": 200, "seeds": [0,1,2,3,4]},
++ "zero": {"graphs": ["hypercube","ring","complete","random","empty"], "N": [4,16,64], "U_norm": [0.0,1.0,1e6], "phi": ["const","tanh","quad"], "K": [1,4,16], "seeds": [0,1,2]}
++}
+diff --git a/r1/run_all.sh b/r1/run_all.sh
+new file mode 100644
+index 0000000..8cde5d1
+--- /dev/null
++++ b/r1/run_all.sh
+@@ -0,0 +1,12 @@
++#!/bin/sh
++cd "$(dirname "$0")" || exit 2
++out=${1:-results_v2}
++export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
++start=$(date -u +%FT%TZ); commit=$(git rev-parse HEAD)
++dirty=0; [ -z "$(git status --porcelain -- src configs tests r1/src r1/configs r1/tests)" ] || dirty=1
++python3 -m pytest -v ../tests -p no:cacheprovider > logs/pytest_m1_original_$out.log 2>&1; a=$?
++python3 -m pytest -v tests -p no:cacheprovider > logs/pytest_r1_$out.log 2>&1; b=$?
++python3 src/run_r1.py "$out" > logs/run_r1_$out.log 2>&1; c=$?
++python3 src/manifest.py "$start" "$(date -u +%FT%TZ)" $a $b $c $commit $dirty "$out" || exit 2
++echo "exit codes: m1_tests=$a r1_tests=$b experiments=$c"
++[ $a -eq 0 ] && [ $b -eq 0 ] && [ $c -eq 0 ]
+diff --git a/r1/src/manifest.py b/r1/src/manifest.py
+new file mode 100644
+index 0000000..2de415a
+--- /dev/null
++++ b/r1/src/manifest.py
+@@ -0,0 +1,18 @@
++import hashlib, json, pathlib, platform, subprocess, sys
++import numpy, pytest
++R1 = pathlib.Path(__file__).resolve().parents[1]; M1 = R1.parent
++h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
++hashes = lambda files: {str(p.relative_to(M1)): h(p) for p in sorted(files)}
++git = lambda *a: subprocess.check_output(["git", "-C", str(M1), *a], text=True).strip()
++start, end, rc_old, rc_r1test, rc_run, commit, dirty, out = sys.argv[1:9]
++man = dict(results_dir=out, git_commit=commit, git_dirty_code_or_config_at_start=bool(int(dirty)), git_branch=git("branch", "--show-current"),
++           source_sha256=hashes([*M1.glob("src/*.py"), *R1.glob("src/*.py"), *M1.glob("independent/*.py")]),
++           test_sha256=hashes([*M1.glob("tests/*.py"), *R1.glob("tests/*.py")]),
++           config_sha256=hashes([M1 / "configs/m1.json", R1 / "configs/r1.json"]),
++           task_brief_sha256=hashes([M1 / "spec/task_brief.txt", R1 / "configs/task_brief_r1.txt"]),
++           requirements_sha256=h(M1 / "requirements.txt"),
++           python=sys.version, numpy=numpy.__version__, pytest=pytest.__version__, os=platform.platform(), machine=platform.machine(),
++           config=json.loads((R1 / "configs/r1.json").read_text()),
++           start_utc=start, end_utc=end, exit_codes=dict(original_m1_tests=int(rc_old), r1_tests=int(rc_r1test), r1_experiments=int(rc_run)),
++           result_sha256=hashes(R1.glob(out + "/*")))
++(R1 / f"manifests/manifest_{out}.json").write_text(json.dumps(man, indent=1))
+diff --git a/r1/src/metrics.py b/r1/src/metrics.py
+new file mode 100644
+index 0000000..7b94a13
+--- /dev/null
++++ b/r1/src/metrics.py
+@@ -0,0 +1,73 @@
++"""R1 measurement functions. Based on the task brief's snippets; deviations are marked DEVIATION."""
++from fractions import Fraction
++import numpy as np
++EPS = np.finfo(np.float64).eps
++
++def covariance_error(actual, expected, eps=1e-15, s_ref=1.0):
++    actual, expected = np.asarray(actual, np.float64), np.asarray(expected, np.float64)
++    if actual.shape != expected.shape:                       # DEVIATION: no silent broadcasting
++        raise ValueError("shape mismatch")
++    a = float(np.linalg.norm(actual - expected))             # Frobenius for any ndim
++    e = float(np.linalg.norm(expected))
++    return {"absolute_error": a, "relative_error": a / max(e, eps * s_ref), "reference_norm": e}
++
++def covariance_pass(result, s_ref):
++    return bool(result["absolute_error"] <= 1e-12 * s_ref + 1e-10 * result["reference_norm"])
++
++def column_space_residual(X, Y, rcond=None):
++    X, Y = np.asarray(X, np.float64), np.asarray(Y, np.float64)
++    U, s, _ = np.linalg.svd(X, full_matrices=False)
++    if rcond is None:
++        rcond = max(X.shape) * EPS
++    rank = int(np.sum(s > rcond * s[0])) if s.size else 0
++    Q = U[:, :rank]
++    res = float(np.linalg.norm(Y - Q @ (Q.T @ Y)))
++    ny = float(np.linalg.norm(Y))
++    # DEVIATION: no absolute eps floor (it hides 100% outside-span error when ||Y|| < eps)
++    return {"residual_absolute": res, "residual_relative": res / ny if ny > 0 else 0.0,
++            "estimated_rank_X": rank, "dropped_tail_norm": float(np.linalg.norm(s[rank:]))}
++
++def residual_bound(X, P, info, coeff=64):
++    """||(I-QQ^T) X P|| <= ||tail(X)|| ||P||_2, plus a roundoff allowance."""
++    return (info["dropped_tail_norm"] + coeff * EPS * float(np.linalg.norm(X))) * float(np.linalg.norm(P, 2))
++
++def frac(A):
++    return [[Fraction(float(v)) for v in row] for row in np.asarray(A)]
++
++def frac_mul(A, B):
++    return [[sum(a * b for a, b in zip(r, c)) for c in zip(*B)] for r in A]
++
++def exact_rank(A):
++    A = [r[:] for r in A]; k = 0
++    for c in range(len(A[0])):
++        p = next((i for i in range(k, len(A)) if A[i][c]), None)
++        if p is None: continue
++        A[k], A[p] = A[p], A[k]
++        for i in range(k + 1, len(A)):
++            if A[i][c]:
++                f = A[i][c] / A[k][c]; A[i] = [x - f * y for x, y in zip(A[i], A[k])]
++        k += 1
++    return k
++
++def safe_norm(x):
++    """Frobenius norm without overflow/underflow of the intermediate squares."""
++    x = np.asarray(x, np.float64).ravel()
++    m = float(np.max(np.abs(x))) if x.size else 0.0
++    if m == 0 or not np.isfinite(m): return m
++    return m * float(np.linalg.norm(x / m))
++
++def trajectory_distance(reference, perturbed, eps=1e-15):
++    if len(reference) != len(perturbed) or len(reference) == 0:   # DEVIATION: zip would truncate
++        raise ValueError("trajectory length mismatch or empty")
++    out, d0 = [], None
++    for t, (a, b) in enumerate(zip(reference, perturbed)):
++        a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
++        if a.shape != b.shape: raise ValueError("shape mismatch")
++        finite = bool(np.isfinite(a).all() and np.isfinite(b).all())
++        # DEVIATION: ravel-based norm (ord='fro' raises on (N,4,K) arrays)
++        d = safe_norm(b - a) if finite else float("nan")
++        if t == 0: d0 = d
++        amp = d / d0 if d0 and d0 > 0 else None                    # DEVIATION: no eps floor; undefined if D0 == 0
++        out.append({"step": t, "distance": d, "amplification": amp, "finite": finite,
++                    "reference_norm": safe_norm(a), "perturbed_norm": safe_norm(b)})
++    return out
+diff --git a/r1/src/mutation_selfcheck.py b/r1/src/mutation_selfcheck.py
+new file mode 100644
+index 0000000..f6e0f0a
+--- /dev/null
++++ b/r1/src/mutation_selfcheck.py
+@@ -0,0 +1,26 @@
++"""Self-run (NOT independent) mutation test: inject bugs into a copy of h0core.py and see what catches them."""
++import json, os, pathlib, shutil, subprocess, sys, tempfile
++M1 = pathlib.Path(__file__).resolve().parents[2]
++MUTANTS = {
++ "transport_swapped_S": ('S[edges[:, 0]] @ U @ np.swapaxes(S[edges[:, 1]], -1, -2)', 'S[edges[:, 1]] @ U @ np.swapaxes(S[edges[:, 0]], -1, -2)'),
++ "edge_direction_reversed": ('msg = w[idx, None, None] * (U[idx] @ psi[edges[idx, 1]])\n    np.add.at(L, edges[idx, 0], msg)', 'msg = w[idx, None, None] * (U[idx] @ psi[edges[idx, 0]])\n    np.add.at(L, edges[idx, 1], msg)'),
++ "weights_ignored": ('msg = w[idx, None, None] * (', 'msg = 1.0 * ('),
++ "concat_order": ('return np.concatenate([psi, L], axis=-1)', 'return np.concatenate([L, psi], axis=-1)'),
++ "gram_scaled": ('return np.swapaxes(X, -1, -2) @ X', 'return 0.5 * np.swapaxes(X, -1, -2) @ X'),
++ "reference_inplace": ('src = out if in_place else psi', 'src = out'),
++ "path_order": ('P = U @ P', 'P = P @ U'),
++}
++out = {}
++for name, (old, new) in MUTANTS.items():
++    d = pathlib.Path(tempfile.mkdtemp()) / "m1"
++    shutil.copytree(M1, d, ignore=shutil.ignore_patterns(".git", "results*", "logs"))
++    f = d / "src/h0core.py"; s = f.read_text(); assert s.count(old) == 1, name; f.write_text(s.replace(old, new))
++    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
++    run = lambda *a: subprocess.run([sys.executable, *a], cwd=d, env=env, capture_output=True, text=True)
++    code = "import sys,json,pathlib,tempfile;sys.path[:0]=['src','r1/src'];import run_r1 as r;p=pathlib.Path(tempfile.mkdtemp());r.CFG['covariance'].update(K=[4],scales=[1.0],seeds=[0],large_N=[]);a=r.exp_covariance(p);print(json.dumps(dict(A=sum(v['failed'] for v in a.values()),C=r.exp_sync(p)['failed'])))"
++    p = run("-c", code)
++    out[name] = dict(original_tests_exit=run("-m", "pytest", "-q", "tests", "-p", "no:cacheprovider").returncode,
++                     r1_tests_exit=run("-m", "pytest", "-q", "r1/tests", "-p", "no:cacheprovider").returncode,
++                     r1_criteria_failures=json.loads(p.stdout) if p.returncode == 0 else p.stderr[-200:])
++    shutil.rmtree(d.parent)
++(M1 / "r1/results_v3_mutation.json").write_text(json.dumps(out, indent=1)); print(json.dumps(out, indent=1))
+diff --git a/r1/src/reference.py b/r1/src/reference.py
+new file mode 100644
+index 0000000..1c295f2
+--- /dev/null
++++ b/r1/src/reference.py
+@@ -0,0 +1,19 @@
++"""Independent per-node reference written from spec 4-7 with einsum. Imports nothing from m1/src."""
++import numpy as np
++
++def stages(psi, edges, U, w, phi):
++    N = len(psi); msgs, L, X, G, Y = [], [], [], [], []
++    for e, (i, j) in enumerate(edges):
++        msgs.append(np.einsum("ab,bk->ak", U[e], psi[j]))
++    for i in range(N):
++        acc = np.zeros(psi[i].shape, psi.dtype)
++        for e, (a, _) in enumerate(edges):
++            if a == i: acc = acc + w[e] * msgs[e]
++        x = np.hstack((psi[i], acc)); g = np.einsum("da,db->ab", x, x)
++        L.append(acc); X.append(x); G.append(g); Y.append(np.einsum("da,ak->dk", x, phi(g)))
++    return dict(transport=msgs, aggregate=L, concat=X, gram=G, update=Y)
++
++def gauge(psi, edges, U, S):
++    p = np.stack([np.einsum("ab,bk->ak", S[i], psi[i]) for i in range(len(psi))])
++    u = np.array([np.einsum("ab,bc,dc->ad", S[i], U[e], S[j]) for e, (i, j) in enumerate(edges)]).reshape(U.shape)
++    return p, u
+diff --git a/r1/src/run_r1.py b/r1/src/run_r1.py
+new file mode 100644
+index 0000000..d2aeb3c
+--- /dev/null
++++ b/r1/src/run_r1.py
+@@ -0,0 +1,246 @@
++import csv, json, pathlib, sys, time
++import numpy as np
++R1 = pathlib.Path(__file__).resolve().parents[1]; M1 = R1.parent
++sys.path[:0] = [str(M1 / "src"), str(R1 / "src")]
++from h0core import orthogonal, aggregate, concat, gram, step, step_reference, transform
++from support import make_phi, graph, transports, weights
++from run import rank_case
++from metrics import *
++import reference as ref
++
++CFG = json.loads((R1 / "configs/r1.json").read_text())
++
++def writer(path, rows):
++    with open(path, "w", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
++
++def cov_case(out, N, K, scale, kind, seed, det, gname):
++    rng = np.random.default_rng([seed, N, K, det + 1, 1001])
++    e = graph(gname, N, seed); U = transports(rng, len(e), CFG["covariance"]["U_norm"]); w = weights(e, N)
++    psi = scale * rng.standard_normal((N, 4, K)); phi = make_phi(kind, K, seed)
++    S = np.stack([orthogonal(rng, det if det else (1 if i % 2 else -1)) for i in range(N)])
++    psi2, U2 = transform(psi, U, e, S)                         # code under test
++    L = aggregate(psi2, e, U2, w); X = concat(psi2, L); G = gram(X)
++    act = dict(transport=U2 @ psi2[e[:, 1]], aggregate=L, concat=X, gram=G, update=step(psi2, e, U2, w, phi))
++    base = ref.stages(psi, e, U, w, phi)                        # independent path on ORIGINAL inputs
++    for stage, values in act.items():
++        for idx, a in enumerate(values):
++            node = int(e[idx, 0]) if stage == "transport" else idx
++            exp = base[stage][idx] if stage == "gram" else S[node] @ base[stage][idx]
++            s_ref = scale ** 2 if stage == "gram" else scale
++            r = covariance_error(a, exp, CFG["tolerance"]["eps"], s_ref)
++            out.append(dict(graph=gname, N=N, K=K, scale=scale, phi=kind, seed=seed, det_mode=det, stage=stage, index=idx, node=node,
++                            det_S=int(round(np.linalg.det(S[node]))), s_ref=s_ref, **r,
++                            zero_reference=r["reference_norm"] == 0, passed=covariance_pass(r, s_ref)))
++
++def exp_covariance(res):
++    c = CFG["covariance"]; rows = []
++    for g in c["graphs"]:
++        for K in c["K"]:
++            for s in c["scales"]:
++                for p in c["phi"]:
++                    for seed in c["seeds"]:
++                        for det in c["det"]: cov_case(rows, c["N"], K, s, p, seed, det, g)
++    for N in c["large_N"]:
++        for p in c["phi"]: cov_case(rows, N, 4, 1.0, p, 0, 0, "hypercube")
++    writer(res / "covariance.csv", rows)
++    out = {}
++    for st in ["transport", "aggregate", "concat", "gram", "update"]:
++        r = [x for x in rows if x["stage"] == st]; nz = [x for x in r if not x["zero_reference"]]
++        out[st] = dict(rows=len(r), zero_reference=len(r) - len(nz), max_absolute=max(x["absolute_error"] for x in r),
++                       max_relative_nonzero_ref=max(x["relative_error"] for x in nz),
++                       max_abs_on_zero_ref=max([x["absolute_error"] for x in r if x["zero_reference"]] or [0]),
++                       failed=sum(not x["passed"] for x in r))
++    return out
++
++def exp_sync(res):
++    c = CFG["synchronization"]; rows = []
++    for g in c["graphs"]:
++        for seed in c["seeds"]:
++            for kind in c["phi"]:
++                N = c["N"]["chain"] if g == "chain" else c["N"]["default"]; K = c["K"]
++                rng = np.random.default_rng([seed, 2002])
++                e = np.array([(1, 0), (2, 1), (3, 2)]) if g == "chain" else graph(g, N, seed)
++                U = transports(rng, len(e)); w = weights(e, N); psi = rng.standard_normal((N, 4, K)); phi = make_phi(kind, K, seed)
++                oracle = np.stack(ref.stages(psi, e, U, w, phi)["update"]); n = np.linalg.norm(oracle)
++                base = step_reference(psi, e, U, w, phi)
++                orders = dict(forward=list(range(N)), reverse=list(range(N))[::-1], random=[int(v) for v in rng.permutation(N)])
++                for oname, o in orders.items():
++                    for mode in ["snapshot", "inplace"]:
++                        y = step_reference(psi, e, U, w, phi, o, in_place=mode == "inplace")
++                        rel = float(np.linalg.norm(y - oracle) / n)
++                        bitwise = bool(np.array_equal(y, base))
++                        if mode == "snapshot": ok = bitwise and rel <= c["ref_rtol"]
++                        elif g == "chain" and oname == "forward": ok = rel >= c["chain_forward_min"]
++                        elif (g == "chain" and oname == "reverse") or g == "empty": ok = bitwise
++                        else: ok = None          # recorded only, no assertion
++                        rows.append(dict(graph=g, seed=seed, phi=kind, mode=mode, order=oname, order_list=json.dumps(o),
++                                         rel_to_oracle=rel, bitwise_equal_snapshot=bitwise, passed=ok))
++                v = float(np.linalg.norm(step(psi, e, U, w, phi) - oracle) / n)
++                rows.append(dict(graph=g, seed=seed, phi=kind, mode="vectorised", order="-", order_list="[]",
++                                 rel_to_oracle=v, bitwise_equal_snapshot=bool(np.array_equal(step(psi, e, U, w, phi), base)), passed=v <= c["ref_rtol"]))
++    writer(res / "synchronization.csv", rows)
++    return dict(rows=len(rows), asserted=sum(r["passed"] is not None for r in rows), failed=sum(r["passed"] is False for r in rows),
++                max_snapshot_rel=max(r["rel_to_oracle"] for r in rows if r["mode"] != "inplace"),
++                chain_forward_min_rel=min(r["rel_to_oracle"] for r in rows if r["graph"] == "chain" and r["mode"] == "inplace" and r["order"] == "forward"))
++
++def rank_row(label, case, eps, K, kind, seed, scale, X, P):
++    c = CFG["rank"]; Y = X @ P
++    info = column_space_residual(X, Y); bound = residual_bound(X, P, info, c["roundoff_coeff"])
++    sx, sy = np.linalg.svd(X, compute_uv=False), np.linalg.svd(Y, compute_uv=False)
++    fx = frac(X); ex = exact_rank(fx); exy = exact_rank(frac_mul(fx, frac(P)))
++    r = dict(set=label, case=case, eps=eps, K=K, phi=kind, seed=seed, scale=scale, exact_rank_X=ex, exact_rank_exact_XP=exy,
++             exact_rank_float_Y=exact_rank(frac(Y)), numerical_rank_X=info["estimated_rank_X"],
++             numerical_threshold_X=float(max(X.shape) * EPS * sx[0]),
++             numerical_rank_Y_own_scale=int(np.sum(sy > max(Y.shape) * EPS * sy[0])), numerical_threshold_Y=float(max(Y.shape) * EPS * sy[0]))
++    for t in c["rtols"]:
++        r[f"effective_rank_X_{t:g}"] = int(np.sum(sx > t * sx[0])); r[f"effective_rank_Y_{t:g}"] = int(np.sum(sy > t * sy[0]))
++    r.update(info, bound=bound, residual_informative=info["estimated_rank_X"] < 4,
++             passed=bool(exy <= ex and info["residual_absolute"] <= bound), sv_X=json.dumps(sx.tolist()), sv_Y=json.dumps(sy.tolist()))
++    return r
++
++def exp_rank(res):
++    c = CFG["rank"]; rows = []
++    cases = [("full", 0), ("low2", 0), ("collinear", 0), ("zero", 0)] + [("near", e) for e in c["eps"]]
++    for case, eps in cases:
++        for K in c["K"]:
++            for kind in ["const", "tanh", "quad"]:
++                for seed in c["seeds"]:
++                    X = rank_case(case, eps, np.random.default_rng([seed, K, 4]), K)   # same generator as M1-D
++                    rows.append(rank_row("m1_replay", case, eps, K, kind, seed, 1.0, X, np.array(make_phi(kind, K, seed)(gram(X)))))
++    for scale in c["scales"]:
++        for seed in c["seeds"]:
++            rng = np.random.default_rng([seed, 3003]); Q = np.linalg.qr(rng.standard_normal((4, 4)))[0]
++            X = scale * (Q[:, :2] @ rng.standard_normal((2, 8)))
++            rows.append(rank_row("scale", "low2", 0, 4, "gauss", seed, scale, X, rng.standard_normal((8, 4))))
++            X = scale * (np.outer(Q[:, 0], rng.standard_normal(8)) + 1e-15 * Q[:, 1:] @ rng.standard_normal((3, 8)))
++            Vt = np.linalg.svd(X)[2]                       # adversarial: Phi annihilates the dominant direction
++            rows.append(rank_row("adversarial", "near", 1e-15, 4, "annihilate", seed, scale, X, Vt[1:5].T))
++    writer(res / "rank_residual.csv", rows)
++    old = [dict(K=r["K"], phi=r["phi"], seed=r["seed"], exact_rank_X=r["exact_rank_X"], exact_rank_exact_XP=r["exact_rank_exact_XP"],
++                numerical_rank_X=r["numerical_rank_X"], residual_absolute=r["residual_absolute"], bound=r["bound"])
++           for r in rows if r["set"] == "m1_replay" and r["eps"] == 1e-15 and r["K"] == 4 and r["seed"] == 1]
++    return dict(rows=len(rows), failed=sum(not r["passed"] for r in rows), informative_residual_rows=sum(r["residual_informative"] for r in rows),
++                float_Y_exact_rank_exceeds_X=sum(r["exact_rank_float_Y"] > r["exact_rank_X"] for r in rows),
++                max_relative_residual=max(r["residual_relative"] for r in rows), original_three_cases=old)
++
++def run_pair(psi, psit, e, U, w, phi, T, c):
++    a, b, status = [psi], [psit], "finite"
++    for _ in range(T):
++        na, nb = step(a[-1], e, U, w, phi), step(b[-1], e, U, w, phi)
++        if not (np.isfinite(na).all() and np.isfinite(nb).all()):
++            status = "nan" if (np.isnan(na).any() or np.isnan(nb).any()) else "inf"
++            a.append(na); b.append(nb); break
++        a.append(na); b.append(nb)
++        m = max(np.abs(na).max(), np.abs(nb).max())
++        if m > c["diverge"]: status = "diverged"; break
++        if np.abs(na).max() < c["collapse"]: status = "zero" if not na.any() else "collapsed"; break
++    return a, b, status
++
++def exp_perturbation(res):
++    c = CFG["perturbation"]; N = c["N"]; e = graph(c["graph"], N); w = weights(e, N)
++    rows, long_rows, runs = [], [], []
++    def emit(dst, meta, a, b, every):
++        for d in trajectory_distance(a, b):
++            if d["step"] % every and d["step"] != len(a) - 1: continue
++            t = d["step"]
++            dst.append(dict(**meta, **d, distance_over_reference=d["distance"] / d["reference_norm"] if d["reference_norm"] else None,
++                            **{f"node{i}_norm": safe_norm(a[t][i]) for i in range(N)},
++                            **{f"node{i}_norm_perturbed": safe_norm(b[t][i]) for i in range(N)}))
++    with np.errstate(all="ignore"):
++        for kind in c["phi"]:
++            for K in c["K"]:
++                for scale in c["scales"]:
++                    for un in c["U_norm"]:
++                        for seed in c["seeds"]:
++                            rng = np.random.default_rng([seed, K, 4004])
++                            U = transports(rng, len(e), un); phi = make_phi(kind, K, seed)
++                            psi = scale * rng.standard_normal((N, 4, K)); d = rng.standard_normal(psi.shape); d /= np.linalg.norm(d)
++                            for level in c["levels"]:
++                                psit = psi + level * np.linalg.norm(psi) * d
++                                meta = dict(phi=kind, K=K, scale=scale, U_norm=un, seed=seed, level=level)
++                                a, b, status = run_pair(psi, psit, e, U, w, phi, c["T"], c)
++                                emit(rows, meta, a, b, 1)
++                                amp = [x["amplification"] for x in trajectory_distance(a, b) if x["finite"]]
++                                rel = [x["distance"] / x["reference_norm"] for x in trajectory_distance(a, b) if x["finite"] and x["reference_norm"] > 0]
++                                rec = dict(**meta, max_relative_gain=max(rel) / rel[0], status=status, steps=len(a) - 1, max_amplification=max(amp), final_amplification=amp[-1], long_status="")
++                                if status == "finite" and max(amp) > c["long_rule_amplification"]:
++                                    a, b, rec["long_status"] = run_pair(psi, psit, e, U, w, phi, c["T_long"], c)
++                                    emit(long_rows, meta, a, b, c["long_record_every"])
++                                runs.append(rec)
++    writer(res / "perturbation.csv", rows); writer(res / "perturbation_runs.csv", runs)
++    if long_rows: writer(res / "perturbation_long.csv", long_rows)
++    out = {}
++    for kind in c["phi"]:
++        r = [x for x in runs if x["phi"] == kind]; amps = sorted(x["max_amplification"] for x in r)
++        out[kind] = dict(runs=len(r), status={s: sum(x["status"] == s for x in r) for s in ["finite", "diverged", "nan", "inf", "collapsed", "zero"]},
++                         median_max_relative_gain=sorted(x["max_relative_gain"] for x in r)[len(r) // 2], median_max_amplification=amps[len(amps) // 2], max_amplification=amps[-1],
++                         finite_but_amplified_over_1e3=sum(x["status"] == "finite" and x["max_amplification"] > 1e3 for x in r),
++                         long_status={s: sum(x["long_status"] == s for x in r) for s in ["finite", "diverged", "nan", "inf", "collapsed", "zero"]})
++    return out
++
++def phi32(kind, K, seed):
++    rng = np.random.default_rng([seed, K, 77]); n = 2 * K; f = np.float32
++    W0 = (rng.standard_normal((n, K)) / np.sqrt(n)).astype(f); W1 = (rng.standard_normal((n, K)) / np.sqrt(n)).astype(f)
++    if kind == "const": return lambda G: np.broadcast_to(W0, G.shape[:-2] + W0.shape)
++    if kind == "tanh": return lambda G: np.tanh(G @ W1 / f(n) + W0) / f(np.sqrt(n))
++    return lambda G: W0 + G @ W1 / f(n)
++
++def exp_precision(res):
++    c = CFG["precision"]; N = 16; e = graph("hypercube", N); w = weights(e, N); rows = []
++    with np.errstate(all="ignore"):
++        for kind in ["const", "tanh", "quad"]:
++            for seed in c["seeds"]:
++                K = c["K"]; rng = np.random.default_rng([seed, K, 5005])
++                U = transports(rng, len(e)); psi = rng.standard_normal((N, 4, K))
++                a, b = psi, psi.astype(np.float32); U32, w32 = U.astype(np.float32), w.astype(np.float32)
++                p64, p32 = make_phi(kind, K, seed), phi32(kind, K, seed)
++                for t in range(1, c["T"] + 1):
++                    L = aggregate(b, e, U32, w32); X = concat(b, L); G = gram(X); P = p32(G)
++                    a, b = step(a, e, U, w, p64), step(b, e, U32, w32, p32)
++                    dtypes = [v.dtype.name for v in (L, X, G, P, b)]
++                    fin = bool(np.isfinite(a).all() and np.isfinite(b).all())
++                    na = safe_norm(a) if fin else float("nan")
++                    rows.append(dict(phi=kind, seed=seed, t=t, dtype="float32", intermediate_dtypes="|".join(dtypes),
++                                     finite=fin, max_abs_float64=float(np.abs(a).max()),
++                                     in_float32_normal_range=bool(np.abs(a).max() >= np.finfo(np.float32).tiny),
++                                     rel_to_float64=safe_norm(a - b) / na if fin and na else None))
++                    if not fin or not np.abs(a).max() or np.abs(a).max() > 1e30: break
++    writer(res / "precision.csv", rows)
++    blas = np.__config__.show(mode="dicts")["Build Dependencies"]["blas"]
++    return dict(rows=len(rows), all_float32=all(set(r["intermediate_dtypes"].split("|")) == {"float32"} for r in rows),
++                kernel=f"numpy matmul, BLAS {blas.get('name')} {blas.get('version')}",
++                max_rel_to_float64={k: max(r["rel_to_float64"] for r in rows if r["phi"] == k and r["rel_to_float64"] is not None) for k in ["const", "tanh", "quad"]},
++                max_rel_normal_range={k: max(r["rel_to_float64"] for r in rows if r["phi"] == k and r["rel_to_float64"] is not None and r["in_float32_normal_range"]) for k in ["const", "tanh", "quad"]},
++                not_run=c["not_run"])
++
++def exp_zero(res):
++    c = CFG["zero"]; cases = []
++    for g in c["graphs"]:
++        for N in c["N"]:
++            for un in c["U_norm"]:
++                for kind in c["phi"]:
++                    for K in c["K"]:
++                        for seed in c["seeds"]:
++                            rng = np.random.default_rng([seed, N, 6006]); e = graph(g, N, seed)
++                            U = transports(rng, len(e), un) if un else np.zeros((len(e), 4, 4)); w = weights(e, N)
++                            psi = np.zeros((N, 4, K)); phi = make_phi(kind, K, seed); mx = 0.0
++                            for _ in range(5):
++                                L = aggregate(psi, e, U, w); X = concat(psi, L); psi = step(psi, e, U, w, phi)
++                                mx = max(mx, float(np.abs(L).max()), float(np.abs(X).max()), float(np.abs(psi).max()))
++                            cases.append(dict(graph=g, N=N, edges=len(e), U_norm=un, phi=kind, K=K, seed=seed, max_abs=mx,
++                                              phi_at_zero_finite=bool(np.isfinite(phi(np.zeros((2 * K, 2 * K)))).all()), passed=mx == 0.0))
++    (res / "zero_state.json").write_text(json.dumps(cases))
++    return dict(rows=len(cases), failed=sum(not x["passed"] for x in cases), max_abs=max(x["max_abs"] for x in cases))
++
++if __name__ == "__main__":
++    res = R1 / (sys.argv[1] if len(sys.argv) > 1 else "results"); res.mkdir(exist_ok=True)
++    summary = {}
++    for name, f in [("A_covariance", exp_covariance), ("C_synchronization", exp_sync), ("D_rank", exp_rank),
++                    ("E_perturbation", exp_perturbation), ("E_precision", exp_precision), ("F_zero", exp_zero)]:
++        t = time.time(); summary[name] = f(res); print(name, f"{time.time() - t:.1f}s", json.dumps(summary[name]), flush=True)
++    failed = (sum(v["failed"] for v in summary["A_covariance"].values()) + summary["C_synchronization"]["failed"]
++              + summary["D_rank"]["failed"] + summary["F_zero"]["failed"] + (not summary["E_precision"]["all_float32"]))
++    summary["failed_total"] = int(failed)
++    (res / "summary.json").write_text(json.dumps(summary, indent=1)); print("failed_total", failed)
++    sys.exit(1 if failed else 0)
+diff --git a/r1/tests/test_r1.py b/r1/tests/test_r1.py
+new file mode 100644
+index 0000000..13c0143
+--- /dev/null
++++ b/r1/tests/test_r1.py
+@@ -0,0 +1,119 @@
++import pathlib, sys, ast
++import numpy as np, pytest
++R1 = pathlib.Path(__file__).resolve().parents[1]; sys.path[:0] = [str(R1.parent / "src"), str(R1 / "src")]
++from h0core import orthogonal, aggregate, step, step_reference, transform
++from support import make_phi, graph, transports, weights
++from metrics import *
++import reference as ref
++import run_r1
++
++def setup(N=8, K=4, seed=0, g="hypercube", scale=1.0):
++    rng = np.random.default_rng(seed); e = graph(g, N, seed)
++    return rng, e, transports(rng, len(e), 1.5), weights(e, N), scale * rng.standard_normal((N, 4, K))
++
++def test_reference_is_independent():
++    """The oracle must not reuse the code under test."""
++    tree = ast.parse((R1 / "src/reference.py").read_text())
++    mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
++    assert mods == {"numpy"}
++
++@pytest.mark.parametrize("det", [1, -1])
++def test_transform_matches_reference_for_rotations_and_reflections(det):
++    """U' = S_i U S_j^T, Psi' = S Psi for det = +1 and -1."""
++    rng, e, U, w, psi = setup(); S = np.stack([orthogonal(rng, det) for _ in range(8)])
++    for a, b in zip(transform(psi, U, e, S), ref.gauge(psi, e, U, S)):
++        np.testing.assert_allclose(a, b, rtol=0, atol=1e-13)
++
++@pytest.mark.parametrize("seed", [0, 1, 2])
++@pytest.mark.parametrize("scale", [1e-6, 1.0, 1e6])
++def test_covariance_every_node_and_stage(seed, scale):
++    rows = []; run_r1.cov_case(rows, 8, 4, scale, "quad", seed, 0, "path")
++    assert rows and all(r["passed"] for r in rows)
++    assert any(r["zero_reference"] for r in rows)          # node 0 of a path has L = 0
++
++@pytest.mark.parametrize("mutant", ["swapped", "not_transformed", "one_sided"])
++def test_metric_rejects_wrong_transport_law(mutant):
++    """Sensitivity: a wrong transport law must fail covariance_pass."""
++    rng, e, U, w, psi = setup(); S = np.stack([orthogonal(rng, 1 if i % 2 else -1) for i in range(8)])
++    U2 = dict(swapped=S[e[:, 1]] @ U @ np.swapaxes(S[e[:, 0]], 1, 2), not_transformed=U, one_sided=S[e[:, 0]] @ U)[mutant]
++    a, b = aggregate(S @ psi, e, U2, w), S @ aggregate(psi, e, U, w)
++    assert not all(covariance_pass(covariance_error(x, y), 1.0) for x, y in zip(a, b))
++
++def test_single_bad_node_is_not_hidden_in_large_graph():
++    y = np.random.default_rng(0).standard_normal((4096, 4, 4)); bad = y.copy(); bad[1234] *= 1 + 1e-8
++    fails = [i for i in range(4096) if not covariance_pass(covariance_error(bad[i], y[i]), 1.0)]
++    assert fails == [1234]
++
++def test_snapshot_checker_rejects_inplace():
++    """Asynchronous update must not be mistaken for snapshot semantics."""
++    _, e, U, w, psi = setup(); phi = make_phi("tanh", 4, 0)
++    oracle = np.stack(ref.stages(psi, e, U, w, phi)["update"])
++    assert not np.allclose(step_reference(psi, e, U, w, phi, in_place=True), oracle, rtol=1e-6)
++    np.testing.assert_allclose(step(psi, e, U, w, phi), oracle, rtol=1e-12, atol=1e-13)
++
++def test_chain_order_dependence():
++    """0->1->2->3: forward in-place differs, reverse (reads only old values) is identical."""
++    e = np.array([(1, 0), (2, 1), (3, 2)]); rng = np.random.default_rng(0); U = transports(rng, 3); w = weights(e, 4)
++    psi = rng.standard_normal((4, 4, 4)); phi = make_phi("tanh", 4, 0); snap = step_reference(psi, e, U, w, phi)
++    assert not np.allclose(step_reference(psi, e, U, w, phi, [0, 1, 2, 3], True), snap)
++    assert np.array_equal(step_reference(psi, e, U, w, phi, [3, 2, 1, 0], True), snap)
++
++def test_residual_zero_and_rank_zero():
++    r = column_space_residual(np.zeros((4, 6)), np.zeros((4, 3)))
++    assert r["estimated_rank_X"] == 0 and r["residual_absolute"] == 0 and r["residual_relative"] == 0
++    assert column_space_residual(np.zeros((4, 6)), np.ones((4, 3)))["residual_relative"] == pytest.approx(1)
++
++@pytest.mark.parametrize("scale", [1e-200, 1e-20, 1.0, 1e100])
++def test_residual_detects_outside_span_at_any_scale(scale):
++    """col(Y) not in col(X) must give relative residual 1 independent of scale."""
++    X = np.zeros((4, 2)); X[0, 0] = scale; Y = np.zeros((4, 2)); Y[1, 0] = scale
++    info = column_space_residual(X, Y)
++    if scale > 1e-150:                      # below this the Frobenius norm underflows
++        assert info["residual_relative"] == pytest.approx(1)
++        assert info["residual_absolute"] > residual_bound(X, np.eye(2), info)
++
++def test_near_degenerate_needs_tail_term():
++    """Truncated basis: relative residual can be ~1 although col(XP) is inside col(X)."""
++    X = np.zeros((4, 2)); X[0, 0] = 1.0; X[1, 1] = 1e-17; P = np.array([[0.0], [1.0]])
++    info = column_space_residual(X, X @ P)
++    assert info["residual_relative"] == pytest.approx(1) and info["residual_absolute"] <= residual_bound(X, P, info)
++    assert exact_rank(frac_mul(frac(X), frac(P))) <= exact_rank(frac(X)) == 2
++
++def test_exact_rank_known_values():
++    assert exact_rank(frac(np.zeros((3, 3)))) == 0
++    assert exact_rank(frac([[1, 2], [2, 4]])) == 1
++    assert exact_rank(frac([[1, 0], [0, 1e-300]])) == 2
++
++def test_trajectory_distance_boundaries():
++    z = np.zeros((2, 4, 3)); o = z + 1
++    assert trajectory_distance([z, o], [z, o])[1]["amplification"] is None      # D0 = 0
++    assert trajectory_distance([z], [o])[0]["distance"] == pytest.approx(np.sqrt(24))
++    r = trajectory_distance([z, z], [o, o * np.nan]); assert not r[1]["finite"] and np.isnan(r[1]["distance"])
++    with pytest.raises(ValueError): trajectory_distance([z, o], [z])
++    with pytest.raises(ValueError): trajectory_distance([z], [z[0]])
++    np.testing.assert_allclose([x["amplification"] for x in trajectory_distance([z, z], [o, 3 * o])], [1, 3])
++
++@pytest.mark.parametrize("kind", ["const", "tanh", "quad"])
++def test_float32_phi_matches_float64_definition(kind):
++    G = np.eye(8, dtype=np.float32)
++    np.testing.assert_allclose(run_r1.phi32(kind, 4, 1)(G), make_phi(kind, 4, 1)(G.astype(float)), rtol=1e-5)
++    assert run_r1.phi32(kind, 4, 1)(G).dtype == np.float32
++
++@pytest.mark.parametrize("g", ["hypercube", "empty", "complete"])
++def test_zero_is_absorbing(g):
++    _, e, U, w, psi = setup(g=g)
++    for kind in ["const", "tanh", "quad"]:
++        assert not step(0 * psi, e, U, w, make_phi(kind, 4, 0)).any()
++
++def test_zero_absorption_requires_finite_phi_at_zero():
++    """Boundary of the statement: 0 * inf = nan."""
++    _, e, U, w, psi = setup()
++    with np.errstate(all="ignore"):
++        y = step(0 * psi, e, U, w, lambda G: np.full(G.shape[:-2] + (8, 4), np.inf))
++    assert np.isnan(y).all()
++
++def test_trajectory_distance_does_not_overflow_or_underflow():
++    """Regression for run 1: finite states of size 1e200 were reported with inf distance."""
++    for k in (1e200, 1e-200):
++        a = np.full((2, 4, 3), k); r = trajectory_distance([a, a], [2 * a, 3 * a])
++        assert r[0]["distance"] == pytest.approx(k * np.sqrt(24)) and r[1]["amplification"] == pytest.approx(2)
